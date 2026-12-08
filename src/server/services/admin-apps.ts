@@ -3,6 +3,7 @@ import { VERIFICATION_STALE_DAYS } from '@/lib/constants';
 import type { ContentStatus } from '@/lib/domain';
 import { appInputSchema, type AppInput } from '@/lib/validation';
 import {
+  AI_GENERATABLE_STATUSES,
   canTransition,
   hasPermission,
   permissionForAction,
@@ -180,7 +181,13 @@ export async function updateApp(
   staff: StaffContext,
   id: string,
   raw: unknown,
-  options: { changeSummary?: string; db?: Db; sourceRetrievedAt?: Record<string, Date> } = {},
+  options: {
+    changeSummary?: string;
+    db?: Db;
+    sourceRetrievedAt?: Record<string, Date>;
+    /** Set by the AI pipeline: the saved content becomes an AI draft needing review. */
+    markAiGenerated?: boolean;
+  } = {},
 ): Promise<UpdateResult> {
   requirePermission(staff, 'app.edit');
   const input = parseOrThrow(appInputSchema, raw);
@@ -192,6 +199,12 @@ export async function updateApp(
       throw conflict('That slug is already in use', { slug: 'Already in use' });
     }
     await assertReferences(tx, input, id);
+
+    if (options.markAiGenerated && !AI_GENERATABLE_STATUSES.includes(locked.status)) {
+      throw conflict(
+        `AI drafts can only be written to apps that are draft, AI generated or need an update (this one is ${locked.status.replace('_', ' ')}).`,
+      );
+    }
 
     if (locked.status === 'published') {
       const readiness = publishReadiness(input);
@@ -213,14 +226,17 @@ export async function updateApp(
 
     // Approval covers the content that was reviewed. Editing it sends it back to review.
     let status = locked.status;
-    if (status === 'approved') {
+    if (options.markAiGenerated && status !== 'ai_generated') {
+      await repo.setAppStatus(tx, id, 'ai_generated', { userId: staff.user.id });
+      status = 'ai_generated';
+    } else if (status === 'approved') {
       await repo.setAppStatus(tx, id, 'in_review', { userId: staff.user.id });
       status = 'in_review';
     }
 
     const summary =
       (options.changeSummary?.trim() || 'Edited') +
-      (status !== locked.status ? ' (approval reset: back to review)' : '');
+      (status !== locked.status && status === 'in_review' ? ' (approval reset: back to review)' : '');
     const app = await repo.getAppForEdit(tx, id);
     const { sourceMeta, ...rest } = app!;
     const revisionNumber = await revisions.createRevision(

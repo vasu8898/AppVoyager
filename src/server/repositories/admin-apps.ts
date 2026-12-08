@@ -124,7 +124,7 @@ export async function getAppForEdit(db: Db, id: string): Promise<AppEditable | n
       select category_id, is_primary from public.app_categories where app_id = ${id}
       order by is_primary desc
     `,
-    db<{ platform: Platform }[]>`select platform::text from public.app_platforms where app_id = ${id} order by platform`,
+    db<{ platform: Platform }[]>`select p.platform::text as platform from public.app_platforms p where p.app_id = ${id} order by p.platform`,
     db<{ name: string; description: string; userBenefit: string; example: string }[]>`
       select name, description, user_benefit, example from public.app_features
       where app_id = ${id} order by position, created_at
