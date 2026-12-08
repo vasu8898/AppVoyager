@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import { BadgeCheck, Check, ExternalLink, Gem, Minus, Smartphone } from 'lucide-react';
-import { PLATFORM_LABELS, PRICING_LABELS, RESOURCE_TYPE_LABELS, SOURCE_TYPE_LABELS } from '@/lib/constants';
+import {
+  PLATFORM_LABELS,
+  PRICING_LABELS,
+  RESOURCE_TYPE_LABELS,
+  SOURCE_TYPE_LABELS,
+} from '@/lib/constants';
 import type { AppDetail } from '@/lib/domain';
 import { absoluteUrl } from '@/lib/env';
 import { displayHost, formatDate } from '@/lib/utils';
@@ -20,10 +25,20 @@ import { FeedbackDialog } from '@/components/feedback/feedback-dialog';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 
-
-function SectionBlock({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+function SectionBlock({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
-    <section aria-labelledby={id} className="scroll-mt-24 border-t border-line py-10 first:border-t-0 first:pt-0">
+    <section
+      aria-labelledby={id}
+      className="scroll-mt-24 border-t border-line py-10 first:border-t-0 first:pt-0"
+    >
       <h2 id={id} className="mb-4 text-[1.55rem] font-semibold tracking-[-0.02em] text-ink">
         {title}
       </h2>
@@ -52,7 +67,9 @@ function structuredData(app: AppDetail) {
     name: app.name,
     description: app.shortDescription || app.whatItDoes,
     url: absoluteUrl(`/apps/${app.slug}`),
-    ...(app.websiteUrl ? { sameAs: [app.websiteUrl, app.appStoreUrl, app.playStoreUrl].filter(Boolean) } : {}),
+    ...(app.websiteUrl
+      ? { sameAs: [app.websiteUrl, app.appStoreUrl, app.playStoreUrl].filter(Boolean) }
+      : {}),
     ...(app.logoUrl ? { image: app.logoUrl } : {}),
     applicationCategory: app.primaryCategory?.name,
     operatingSystem: app.platforms.map((p) => PLATFORM_LABELS[p]).join(', ') || undefined,
@@ -89,14 +106,20 @@ export function AppProfile({
     { id: 'examples', label: 'Real-life examples', show: app.realLifeExamples.length > 0 },
     { id: 'features', label: 'Useful features', show: app.features.length > 0 },
     { id: 'pricing', label: 'Pricing', show: true },
-    { id: 'pros-cons', label: 'Advantages and limitations', show: app.advantages.length + app.limitations.length > 0 },
+    {
+      id: 'pros-cons',
+      label: 'Advantages and limitations',
+      show: app.advantages.length + app.limitations.length > 0,
+    },
     { id: 'alternatives', label: 'Alternatives', show: app.alternatives.length > 0 },
     { id: 'sources', label: 'Sources', show: true },
   ].filter((t) => t.show);
 
   return (
     <>
-      {preview ? null : <TrackEvent event="app_viewed" appId={app.id} properties={{ slug: app.slug }} />}
+      {preview ? null : (
+        <TrackEvent event="app_viewed" appId={app.id} properties={{ slug: app.slug }} />
+      )}
       {preview ? null : <JsonLd data={structuredData(app)} />}
 
       {/* A. Basic information */}
@@ -105,7 +128,12 @@ export function AppProfile({
           <Breadcrumbs
             items={[
               ...(app.primaryCategory
-                ? [{ name: app.primaryCategory.name, href: `/categories/${app.primaryCategory.slug}` }]
+                ? [
+                    {
+                      name: app.primaryCategory.name,
+                      href: `/categories/${app.primaryCategory.slug}`,
+                    },
+                  ]
                 : [{ name: 'Discover', href: '/discover' }]),
               { name: app.name, href: `/apps/${app.slug}` },
             ]}
@@ -114,20 +142,31 @@ export function AppProfile({
             <AppLogo name={app.name} src={app.logoUrl} size={88} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                {app.resourceType !== 'app' ? <Badge tone="outline">{RESOURCE_TYPE_LABELS[app.resourceType]}</Badge> : null}
+                {app.resourceType !== 'app' ? (
+                  <Badge tone="outline">{RESOURCE_TYPE_LABELS[app.resourceType]}</Badge>
+                ) : null}
                 {app.isHiddenGem ? (
                   <Badge tone="brass">
                     <Gem aria-hidden /> Hidden gem
                   </Badge>
                 ) : null}
               </div>
-              <h1 className="mt-1 text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">{app.name}</h1>
+              <h1 className="mt-1 text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">
+                {app.name}
+              </h1>
               {app.tagline ? <p className="mt-2 text-xl text-ink/75">{app.tagline}</p> : null}
-              {app.shortDescription ? <p className="mt-4 max-w-2xl text-slate">{app.shortDescription}</p> : null}
+              {app.shortDescription ? (
+                <p className="mt-4 max-w-2xl text-slate">{app.shortDescription}</p>
+              ) : null}
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 {app.websiteUrl ? (
-                  <OfficialLink href={app.websiteUrl} appId={app.id} kind="website" className={buttonVariants({ variant: 'primary' })}>
+                  <OfficialLink
+                    href={app.websiteUrl}
+                    appId={app.id}
+                    kind="website"
+                    className={buttonVariants({ variant: 'primary' })}
+                  >
                     Visit official website
                     <ExternalLink aria-hidden />
                   </OfficialLink>
@@ -171,7 +210,10 @@ export function AppProfile({
               <SectionBlock id="who" title="Who should use it?">
                 <ul className="flex flex-wrap gap-2">
                   {app.targetAudience.map((a) => (
-                    <li key={a} className="rounded-full bg-navy/[0.06] px-3.5 py-1.5 text-sm font-medium text-navy">
+                    <li
+                      key={a}
+                      className="rounded-full bg-navy/[0.06] px-3.5 py-1.5 text-sm font-medium text-navy"
+                    >
                       {a}
                     </li>
                   ))}
@@ -183,7 +225,10 @@ export function AppProfile({
               <SectionBlock id="examples" title="Real-life examples">
                 <ul className="space-y-3">
                   {app.realLifeExamples.map((ex) => (
-                    <li key={ex} className="prose-av flex gap-3 rounded-[var(--radius-surface)] bg-white p-4 ring-1 ring-line">
+                    <li
+                      key={ex}
+                      className="prose-av flex gap-3 rounded-[var(--radius-surface)] bg-white p-4 ring-1 ring-line"
+                    >
                       <span className="mt-2 size-2 shrink-0 rounded-full bg-brass" aria-hidden />
                       <span>{ex}</span>
                     </li>
@@ -227,11 +272,16 @@ export function AppProfile({
                     </span>
                   ) : null}
                   {pricing.hasPaidPlan !== null && pricing.hasPaidPlan !== undefined ? (
-                    <span className="text-sm text-ink/80">{pricing.hasPaidPlan ? 'Paid plans available' : 'No paid plans'}</span>
+                    <span className="text-sm text-ink/80">
+                      {pricing.hasPaidPlan ? 'Paid plans available' : 'No paid plans'}
+                    </span>
                   ) : null}
                 </div>
                 {app.pricingModel === 'unknown' ? (
-                  <p className="mt-3 text-ink/85">We haven’t verified this app’s pricing yet. Check the official website for current prices.</p>
+                  <p className="mt-3 text-ink/85">
+                    We haven’t verified this app’s pricing yet. Check the official website for
+                    current prices.
+                  </p>
                 ) : null}
                 {pricing.summary ? <p className="mt-3 text-ink/85">{pricing.summary}</p> : null}
                 {pricing.subscriptionInfo ? (
@@ -247,11 +297,17 @@ export function AppProfile({
                   </p>
                 ) : null}
                 <p className="mt-4 text-xs text-slate">
-                  Prices change often and can differ by country. Always confirm on the official site before you pay.
+                  Prices change often and can differ by country. Always confirm on the official site
+                  before you pay.
                   {pricing.pricingUrl ? (
                     <>
                       {' '}
-                      <OfficialLink href={pricing.pricingUrl} appId={app.id} kind="pricing" className="text-blue hover:underline underline-offset-4">
+                      <OfficialLink
+                        href={pricing.pricingUrl}
+                        appId={app.id}
+                        kind="pricing"
+                        className="text-blue underline underline-offset-4"
+                      >
                         Official pricing page
                       </OfficialLink>
                     </>
@@ -310,30 +366,43 @@ export function AppProfile({
               </p>
               <ul className="mt-4 divide-y divide-line rounded-[var(--radius-surface)] border border-line bg-white">
                 {(verifiedSources.length ? verifiedSources : app.sources).map((s) => (
-                  <li key={s.sourceUrl} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                  <li
+                    key={s.sourceUrl}
+                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
+                  >
                     <span>
                       <a
                         href={s.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer nofollow"
-                        className="font-medium text-blue hover:underline underline-offset-4"
+                        className="font-medium text-blue underline-offset-4 hover:underline"
                       >
                         {s.sourceName}
                         <span className="sr-only"> (opens in a new tab)</span>
                       </a>
                       <span className="ml-2 text-slate">{SOURCE_TYPE_LABELS[s.sourceType]}</span>
                     </span>
-                    {s.verifiedAt ? <span className="text-xs text-slate">Checked {formatDate(s.verifiedAt)}</span> : null}
+                    {s.verifiedAt ? (
+                      <span className="text-xs text-slate">Checked {formatDate(s.verifiedAt)}</span>
+                    ) : null}
                   </li>
                 ))}
               </ul>
               <div className="mt-4">
-                <FeedbackDialog kind="incorrect_info" appId={app.id} triggerLabel="Report incorrect information" tone="link" />
+                <FeedbackDialog
+                  kind="incorrect_info"
+                  appId={app.id}
+                  triggerLabel="Report incorrect information"
+                  tone="link"
+                />
               </div>
             </SectionBlock>
           </article>
 
-          <aside className="order-first space-y-6 lg:sticky lg:top-24 lg:order-none lg:self-start" aria-label="At a glance">
+          <aside
+            className="order-first space-y-6 lg:sticky lg:top-24 lg:order-none lg:self-start"
+            aria-label="At a glance"
+          >
             <div className="rounded-[var(--radius-surface)] border border-line bg-white p-5">
               <h2 className="font-sans text-sm font-semibold text-ink">At a glance</h2>
               <dl className="mt-4 space-y-4 text-sm">
@@ -346,7 +415,11 @@ export function AppProfile({
                     <dt className="text-slate">Category</dt>
                     <dd className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                       {app.categories.map((c) => (
-                        <Link key={c.id} href={`/categories/${c.slug}`} className="text-blue hover:underline underline-offset-4">
+                        <Link
+                          key={c.id}
+                          href={`/categories/${c.slug}`}
+                          className="text-blue underline-offset-4 hover:underline"
+                        >
                           {c.name}
                         </Link>
                       ))}
@@ -365,17 +438,33 @@ export function AppProfile({
                   <dt className="text-slate">Get it</dt>
                   <dd className="mt-1 space-y-1.5">
                     {app.websiteUrl ? (
-                      <OfficialLink href={app.websiteUrl} appId={app.id} kind="website" className="flex items-center gap-1.5 text-blue hover:underline underline-offset-4">
-                        <ExternalLink className="size-3.5" aria-hidden /> {displayHost(app.websiteUrl)}
+                      <OfficialLink
+                        href={app.websiteUrl}
+                        appId={app.id}
+                        kind="website"
+                        className="flex items-center gap-1.5 text-blue underline-offset-4 hover:underline"
+                      >
+                        <ExternalLink className="size-3.5" aria-hidden />{' '}
+                        {displayHost(app.websiteUrl)}
                       </OfficialLink>
                     ) : null}
                     {app.appStoreUrl ? (
-                      <OfficialLink href={app.appStoreUrl} appId={app.id} kind="app_store" className="flex items-center gap-1.5 text-blue hover:underline underline-offset-4">
+                      <OfficialLink
+                        href={app.appStoreUrl}
+                        appId={app.id}
+                        kind="app_store"
+                        className="flex items-center gap-1.5 text-blue underline-offset-4 hover:underline"
+                      >
                         <Smartphone className="size-3.5" aria-hidden /> App Store
                       </OfficialLink>
                     ) : null}
                     {app.playStoreUrl ? (
-                      <OfficialLink href={app.playStoreUrl} appId={app.id} kind="play_store" className="flex items-center gap-1.5 text-blue hover:underline underline-offset-4">
+                      <OfficialLink
+                        href={app.playStoreUrl}
+                        appId={app.id}
+                        kind="play_store"
+                        className="flex items-center gap-1.5 text-blue underline-offset-4 hover:underline"
+                      >
                         <Smartphone className="size-3.5" aria-hidden /> Google Play
                       </OfficialLink>
                     ) : null}
@@ -412,7 +501,9 @@ export function AppProfile({
             <h2 id="works-with" className="text-2xl font-semibold tracking-[-0.02em]">
               Works well with
             </h2>
-            <p className="mt-1 text-slate">Apps that complement {app.name} rather than replace it.</p>
+            <p className="mt-1 text-slate">
+              Apps that complement {app.name} rather than replace it.
+            </p>
             <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {app.complementary.map((c) => (
                 <li key={c.app.id} className="flex">

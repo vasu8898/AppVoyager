@@ -12,12 +12,19 @@ export default async function AdminCategoriesPage() {
       <AdminPageHeader
         title="Categories"
         description="Shown on the homepage and in navigation, in display order."
-        actions={<Button asChild><Link href="/admin/categories/new">New category</Link></Button>}
+        actions={
+          <Button asChild>
+            <Link href="/admin/categories/new">New category</Link>
+          </Button>
+        }
       />
       <ul className="divide-y divide-line rounded-[var(--radius-surface)] border border-line bg-white">
         {categories.map((c) => (
           <li key={c.id}>
-            <Link href={`/admin/categories/${c.id}`} className="flex items-center gap-4 px-4 py-3 hover:bg-mist">
+            <Link
+              href={`/admin/categories/${c.id}`}
+              className="flex items-center gap-4 px-4 py-3 hover:bg-mist"
+            >
               <span className="grid size-9 place-items-center rounded-lg bg-navy/[0.06] text-navy">
                 <CategoryIcon icon={c.icon} className="size-4" />
               </span>

@@ -2,7 +2,11 @@ import { z } from 'zod';
 import { json, readJson } from '@/server/http/api';
 import { adminRoute, parseId } from '@/server/http/admin-route';
 import { notFound } from '@/server/http/errors';
-import { deleteAppPermanently, getEditableAppWithReadiness, updateApp } from '@/server/services/admin-apps';
+import {
+  deleteAppPermanently,
+  getEditableAppWithReadiness,
+  updateApp,
+} from '@/server/services/admin-apps';
 
 type P = { id: string };
 

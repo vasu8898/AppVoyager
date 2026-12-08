@@ -3,7 +3,11 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { pageMetadata } from '@/lib/seo';
 import { absoluteUrl } from '@/lib/env';
 import { formatDate, pluralize, truncate } from '@/lib/utils';
-import { findRedirect, getCollectionExtras, getPublishedCollection } from '@/server/services/catalog';
+import {
+  findRedirect,
+  getCollectionExtras,
+  getPublishedCollection,
+} from '@/server/services/catalog';
 import { AppCard } from '@/components/apps/app-card';
 import { CollectionCard } from '@/components/apps/collection-card';
 import { Container, Section } from '@/components/common/section';
@@ -25,7 +29,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!c) return { title: 'Collection not found', robots: { index: false } };
   return pageMetadata({
     title: c.title,
-    description: truncate(c.description || `${c.title}: ${pluralize(c.appCount, 'app')} picked by our editors.`, 158),
+    description: truncate(
+      c.description || `${c.title}: ${pluralize(c.appCount, 'app')} picked by our editors.`,
+      158,
+    ),
     path: `/collections/${c.slug}`,
     image: c.coverImage,
     type: 'article',
@@ -69,8 +76,12 @@ export default async function CollectionPage({ params }: Props) {
               ]}
             />
           </div>
-          <h1 className="mt-8 max-w-3xl text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">{collection.title}</h1>
-          {collection.description ? <p className="mt-4 max-w-2xl text-lg text-white/75">{collection.description}</p> : null}
+          <h1 className="mt-8 max-w-3xl text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
+            {collection.title}
+          </h1>
+          {collection.description ? (
+            <p className="mt-4 max-w-2xl text-lg text-white/75">{collection.description}</p>
+          ) : null}
           <p className="mt-6 text-sm text-white/60">
             {pluralize(collection.entries.length, 'app')}
             {collection.publishedAt ? `, published ${formatDate(collection.publishedAt)}` : ''}
@@ -81,7 +92,10 @@ export default async function CollectionPage({ params }: Props) {
       <Container className="py-10">
         <ol className="space-y-5">
           {collection.entries.map((entry, i) => (
-            <li key={entry.app.id} className="grid gap-4 md:grid-cols-[3rem_1fr_1.1fr] md:items-start">
+            <li
+              key={entry.app.id}
+              className="grid gap-4 md:grid-cols-[3rem_1fr_1.1fr] md:items-start"
+            >
               <span className="font-display text-3xl font-semibold text-line-strong" aria-hidden>
                 {i + 1}
               </span>

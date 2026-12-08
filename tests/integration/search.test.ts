@@ -30,10 +30,26 @@ async function seed() {
       shortDescription: 'A personal budget and spending tracker.',
       problemSolved: 'It is hard to know where your salary disappears each month.',
       whatItDoes: 'Logs purchases and groups them into budgets.',
-      useCases: [{ title: 'Track monthly expenses', description: '', keywords: ['budget', 'salary'] }],
-      features: [{ name: 'Budgets', description: 'Monthly limits per category', userBenefit: 'Stop overspending', example: '' }],
+      useCases: [
+        { title: 'Track monthly expenses', description: '', keywords: ['budget', 'salary'] },
+      ],
+      features: [
+        {
+          name: 'Budgets',
+          description: 'Monthly limits per category',
+          userBenefit: 'Stop overspending',
+          example: '',
+        },
+      ],
       websiteUrl: 'https://ledger.example.test',
-      sources: [{ sourceName: 'Site', sourceUrl: 'https://ledger.example.test', sourceType: 'official_website', verified: true }],
+      sources: [
+        {
+          sourceName: 'Site',
+          sourceUrl: 'https://ledger.example.test',
+          sourceType: 'official_website',
+          verified: true,
+        },
+      ],
       pricingModel: 'free',
       platforms: ['android'],
       categoryIds: [finance],
@@ -45,10 +61,26 @@ async function seed() {
       shortDescription: 'Scans receipts, notes and documents.',
       problemSolved: 'You need a digital copy of a paper document and have no scanner.',
       whatItDoes: 'Uses the camera to capture and clean up pages you can share.',
-      useCases: [{ title: 'Scan documents using my phone', description: '', keywords: ['pdf', 'receipts'] }],
-      features: [{ name: 'Edge detection', description: 'Crops pages automatically', userBenefit: 'Clean scans', example: '' }],
+      useCases: [
+        { title: 'Scan documents using my phone', description: '', keywords: ['pdf', 'receipts'] },
+      ],
+      features: [
+        {
+          name: 'Edge detection',
+          description: 'Crops pages automatically',
+          userBenefit: 'Clean scans',
+          example: '',
+        },
+      ],
       websiteUrl: 'https://scanner.example.test',
-      sources: [{ sourceName: 'Site', sourceUrl: 'https://scanner.example.test', sourceType: 'official_website', verified: true }],
+      sources: [
+        {
+          sourceName: 'Site',
+          sourceUrl: 'https://scanner.example.test',
+          sourceType: 'official_website',
+          verified: true,
+        },
+      ],
       pricingModel: 'paid',
       platforms: ['ios', 'android'],
       categoryIds: [utilities],
@@ -61,9 +93,23 @@ async function seed() {
       problemSolved: 'Flight prices vary a lot between sites.',
       whatItDoes: 'Searches many airlines at once and alerts you when prices drop.',
       useCases: [{ title: 'Find cheap flights', description: '', keywords: ['airfare', 'travel'] }],
-      features: [{ name: 'Price alerts', description: 'Emails when fares drop', userBenefit: 'Book at the right time', example: '' }],
+      features: [
+        {
+          name: 'Price alerts',
+          description: 'Emails when fares drop',
+          userBenefit: 'Book at the right time',
+          example: '',
+        },
+      ],
       websiteUrl: 'https://fares.example.test',
-      sources: [{ sourceName: 'Site', sourceUrl: 'https://fares.example.test', sourceType: 'official_website', verified: true }],
+      sources: [
+        {
+          sourceName: 'Site',
+          sourceUrl: 'https://fares.example.test',
+          sourceType: 'official_website',
+          verified: true,
+        },
+      ],
       platforms: ['web'],
       categoryIds: [travel],
     }),
@@ -74,10 +120,26 @@ async function seed() {
       shortDescription: 'Tasks, reminders and projects in one place.',
       problemSolved: 'Things slip through the cracks when your to-dos live everywhere.',
       whatItDoes: 'Keeps tasks with due dates and reminders.',
-      useCases: [{ title: 'Organize daily tasks', description: '', keywords: ['todo', 'reminders'] }],
-      features: [{ name: 'Reminders', description: 'Notifies you', userBenefit: 'Never forget', example: '' }],
+      useCases: [
+        { title: 'Organize daily tasks', description: '', keywords: ['todo', 'reminders'] },
+      ],
+      features: [
+        {
+          name: 'Reminders',
+          description: 'Notifies you',
+          userBenefit: 'Never forget',
+          example: '',
+        },
+      ],
       websiteUrl: 'https://planner.example.test',
-      sources: [{ sourceName: 'Site', sourceUrl: 'https://planner.example.test', sourceType: 'official_website', verified: true }],
+      sources: [
+        {
+          sourceName: 'Site',
+          sourceUrl: 'https://planner.example.test',
+          sourceType: 'official_website',
+          verified: true,
+        },
+      ],
       platforms: ['web', 'windows', 'macos'],
       categoryIds: [productivity],
     }),
@@ -90,7 +152,9 @@ async function seed() {
     await transitionApp(admin, id, 'publish', { db });
   }
   // An unpublished app that must never show up.
-  await createApp(admin, fixtureApp({ name: 'Fixture Hidden Splitter', slug: 'hidden-splitter' }), { db });
+  await createApp(admin, fixtureApp({ name: 'Fixture Hidden Splitter', slug: 'hidden-splitter' }), {
+    db,
+  });
 }
 
 const search = (params: Record<string, unknown>) =>
@@ -139,9 +203,15 @@ describeDb('problem-based search', () => {
       'fixture-ledger',
       'fixture-splitter',
     ]);
-    expect((await search({ pricing: 'paid' })).items.map((a) => a.slug)).toEqual(['fixture-scanner']);
-    expect((await search({ platform: 'windows,macos' })).items.map((a) => a.slug)).toEqual(['fixture-planner']);
-    expect((await search({ q: 'expenses', pricing: 'free' })).items.map((a) => a.slug)).toEqual(['fixture-ledger']);
+    expect((await search({ pricing: 'paid' })).items.map((a) => a.slug)).toEqual([
+      'fixture-scanner',
+    ]);
+    expect((await search({ platform: 'windows,macos' })).items.map((a) => a.slug)).toEqual([
+      'fixture-planner',
+    ]);
+    expect((await search({ q: 'expenses', pricing: 'free' })).items.map((a) => a.slug)).toEqual([
+      'fixture-ledger',
+    ]);
   });
 
   it('sorts alphabetically and paginates', async () => {
@@ -166,6 +236,8 @@ describeDb('problem-based search', () => {
     const fin = await getSuggestions('fin', testDb());
     expect(fin.some((s) => s.kind === 'category' && s.slug === 'finance')).toBe(true);
     const useCases = await getSuggestions('cheap', testDb());
-    expect(useCases.some((s) => s.kind === 'use_case' && s.label === 'Find cheap flights')).toBe(true);
+    expect(useCases.some((s) => s.kind === 'use_case' && s.label === 'Find cheap flights')).toBe(
+      true,
+    );
   });
 });

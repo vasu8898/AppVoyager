@@ -9,7 +9,8 @@ import { AppError } from '@/server/http/errors';
 export async function deleteAccount(userId: string) {
   const admin = createSupabaseAdminClient();
   const { error } = await admin.auth.admin.deleteUser(userId);
-  if (error) throw new AppError('upstream_error', 'Could not delete the account. Please try again.');
+  if (error)
+    throw new AppError('upstream_error', 'Could not delete the account. Please try again.');
   try {
     const supabase = await createSupabaseServerClient();
     await supabase.auth.signOut();

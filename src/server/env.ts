@@ -13,14 +13,17 @@ const optional = z
 const schema = z.object({
   DATABASE_URL: optional,
   SUPABASE_SERVICE_ROLE_KEY: optional,
-  AI_PROVIDER: z
-    .enum(['openai', 'anthropic', 'none'])
-    .optional()
-    .catch(undefined),
+  AI_PROVIDER: z.enum(['openai', 'anthropic', 'none']).optional().catch(undefined),
   AI_API_KEY: optional,
   AI_MODEL: optional,
   AI_BASE_URL: optional,
-  AI_REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().max(300_000).optional().catch(undefined),
+  AI_REQUEST_TIMEOUT_MS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .max(300_000)
+    .optional()
+    .catch(undefined),
   DB_POOL_MAX: z.coerce.number().int().positive().max(50).optional().catch(undefined),
   SENTRY_DSN: optional,
 });
@@ -46,7 +49,10 @@ export class ConfigError extends Error {
   }
 }
 
-export function requireEnv<K extends keyof ServerEnv>(key: K, purpose: string): NonNullable<ServerEnv[K]> {
+export function requireEnv<K extends keyof ServerEnv>(
+  key: K,
+  purpose: string,
+): NonNullable<ServerEnv[K]> {
   const value = serverEnv()[key];
   if (value === undefined || value === null) throw new ConfigError(String(key), purpose);
   return value as NonNullable<ServerEnv[K]>;

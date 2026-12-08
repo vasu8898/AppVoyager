@@ -9,28 +9,59 @@
 //
 //   E2E_DATABASE_URL=... node tests/e2e/smoke.mjs [--screenshots dir]
 import assert from 'node:assert/strict';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import postgres from 'postgres';
 import { chromium } from 'playwright-core';
 import { b64url, issueSession, startFakeAuth } from './fake-supabase-auth.mjs';
 
 const BASE = process.env.E2E_BASE_URL ?? 'http://localhost:3000';
 const dbUrl = process.env.E2E_DATABASE_URL;
-if (!dbUrl || !/@(localhost|127\.0\.0\.1)/.test(dbUrl)) throw new Error('Set E2E_DATABASE_URL to a local database');
-const shotsDir = process.argv.includes('--screenshots') ? process.argv[process.argv.indexOf('--screenshots') + 1] : null;
+if (!dbUrl || !/@(localhost|127\.0\.0\.1)/.test(dbUrl))
+  throw new Error('Set E2E_DATABASE_URL to a local database');
+const shotsDir = process.argv.includes('--screenshots')
+  ? process.argv[process.argv.indexOf('--screenshots') + 1]
+  : null;
 if (shotsDir) mkdirSync(shotsDir, { recursive: true });
 
 const sql = postgres(dbUrl, { max: 1, onnotice: () => {} });
 const auth = await startFakeAuth();
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome',
+  args: ['--no-sandbox'],
+});
 const step = (name) => console.log(`✓ ${name}`);
+const axeSource = readFileSync(
+  createRequire(import.meta.url).resolve('axe-core/axe.min.js'),
+  'utf8',
+);
+
+async function axeSerious(page) {
+  await page.addScriptTag({ content: axeSource });
+  const result = await page.evaluate(() =>
+    axe.run(document, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },
+    }),
+  );
+  return result.violations
+    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    .map((v) => `${v.id}: ${v.help} (${v.nodes[0]?.target.join(' ')})`);
+}
 const errors = [];
 
 async function contextFor(user) {
   const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
   if (user) {
     const session = issueSession(user);
-    await ctx.addCookies([{ name: 'sb-127-auth-token', value: `base64-${b64url(session)}`, url: BASE, httpOnly: false, sameSite: 'Lax' }]);
+    await ctx.addCookies([
+      {
+        name: 'sb-127-auth-token',
+        value: `base64-${b64url(session)}`,
+        url: BASE,
+        httpOnly: false,
+        sameSite: 'Lax',
+      },
+    ]);
   }
   return ctx;
 }
@@ -38,8 +69,16 @@ async function contextFor(user) {
 async function open(ctx, path, name) {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`${path}: ${e.message}`));
-  page.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(`${path}: ${m.text()}`));
-  const res = await page.goto(`${BASE}${path}`, { waitUntil: 'networkidle' });
+  page.on(
+    'console',
+    (m) =>
+      m.type() === 'error' &&
+      !/Failed to load resource/.test(m.text()) &&
+      errors.push(`${path}: ${m.text()}`),
+  );
+  // 'networkidle' is unreliable with Next.js link prefetching; wait for load, then settle.
+  const res = await page.goto(`${BASE}${path}`, { waitUntil: 'load' });
+  await page.waitForTimeout(600);
   if (shotsDir && name) await page.screenshot({ path: `${shotsDir}/${name}.png`, fullPage: true });
   return { page, status: res?.status() };
 }
@@ -47,9 +86,12 @@ async function open(ctx, path, name) {
 try {
   // --- users -----------------------------------------------------------------------
   await sql`delete from auth.users where email like '%@e2e.test'`;
-  const [editor] = await sql`insert into auth.users (email) values ('editor@e2e.test') returning id, email`;
-  const [reviewer] = await sql`insert into auth.users (email) values ('reviewer@e2e.test') returning id, email`;
-  const [visitor] = await sql`insert into auth.users (email) values ('visitor@e2e.test') returning id, email`;
+  const [editor] =
+    await sql`insert into auth.users (email) values ('editor@e2e.test') returning id, email`;
+  const [reviewer] =
+    await sql`insert into auth.users (email) values ('reviewer@e2e.test') returning id, email`;
+  const [visitor] =
+    await sql`insert into auth.users (email) values ('visitor@e2e.test') returning id, email`;
   await sql`insert into public.admin_roles (user_id, role) values (${editor.id}, 'editor'), (${reviewer.id}, 'reviewer')`;
   await sql`delete from public.apps where slug = 'e2e-notes'`;
 
@@ -62,10 +104,18 @@ try {
   r = await open(visitorCtx, '/admin');
   assert.match(r.page.url(), /\/forbidden$/);
   step('signed-in non-staff users are refused');
-  const apiDenied = await visitorCtx.request.post(`${BASE}/api/v1/admin/apps`, { data: { name: 'x', slug: 'x' }, headers: { origin: BASE } });
+  const apiDenied = await visitorCtx.request.post(`${BASE}/api/v1/admin/apps`, {
+    data: { name: 'x', slug: 'x' },
+    headers: { origin: BASE },
+  });
   assert.equal(apiDenied.status(), 403);
   step('admin API refuses non-staff (403)');
-  const csrf = await (await contextFor(editor)).request.post(`${BASE}/api/v1/admin/apps`, { data: { name: 'x', slug: 'x' }, headers: { origin: 'https://evil.example' } });
+  const csrf = await (
+    await contextFor(editor)
+  ).request.post(`${BASE}/api/v1/admin/apps`, {
+    data: { name: 'x', slug: 'x' },
+    headers: { origin: 'https://evil.example' },
+  });
   assert.equal(csrf.status(), 403);
   step('cross-site admin requests are refused');
 
@@ -80,14 +130,20 @@ try {
   await page.getByLabel('App name').fill('E2E Notes');
   await page.getByLabel('Official website').fill('https://notes.example.com');
   await page.getByLabel('Tagline').fill('Keep your notes in one place');
-  await page.getByLabel('Short description').fill('A simple notes app used by the end-to-end test.');
+  await page
+    .getByLabel('Short description')
+    .fill('A simple notes app used by the end-to-end test.');
   await page.getByLabel('What does this app do?').fill('Lets you write notes and find them later.');
   await page.getByLabel('What problem does it solve?').fill('Notes get scattered across devices.');
-  await page.getByLabel('How does it make life easier?').fill('Everything is in one searchable place.');
+  await page
+    .getByLabel('How does it make life easier?')
+    .fill('Everything is in one searchable place.');
   await page.getByRole('checkbox', { name: 'Productivity' }).check();
   await page.getByRole('checkbox', { name: 'Web' }).check();
   await page.getByRole('button', { name: 'Add example' }).click();
-  await page.getByRole('textbox', { name: 'Real-life examples 1', exact: true }).fill('A student keeps lecture notes in one place.');
+  await page
+    .getByRole('textbox', { name: 'Real-life examples 1', exact: true })
+    .fill('A student keeps lecture notes in one place.');
   await page.getByRole('button', { name: 'Add feature' }).click();
   await page.getByLabel('Feature name').fill('Search');
   await page.getByLabel('Why it matters').fill('Find any note in seconds.');
@@ -118,7 +174,11 @@ try {
 
   await page.getByRole('button', { name: 'Submit for review' }).click();
   await page.getByText('In review', { exact: true }).first().waitFor();
-  assert.equal(await page.getByRole('button', { name: 'Approve' }).count(), 0, 'editors cannot approve');
+  assert.equal(
+    await page.getByRole('button', { name: 'Approve' }).count(),
+    0,
+    'editors cannot approve',
+  );
   step('editor submits for review and cannot approve');
 
   // --- reviewer approves, editor publishes ------------------------------------------
@@ -137,13 +197,15 @@ try {
   await pub.page.getByText(/Checked against official sources on/).waitFor();
   step('public profile is live with its verification date');
 
-  const search = await (await anon.request.get(`${BASE}/api/v1/search?q=keep%20my%20notes%20in%20one%20place`)).json();
+  const search = await (
+    await anon.request.get(`${BASE}/api/v1/search?q=keep%20my%20notes%20in%20one%20place`)
+  ).json();
   assert.equal(search.items[0]?.slug, 'e2e-notes');
   step('problem-based search finds it');
 
   // --- bookmarks for a signed-in visitor ---------------------------------------------
   const vp = (await open(visitorCtx, '/apps/e2e-notes')).page;
-  await vp.getByRole('button', { name: 'Save E2E Notes' }).first().click();
+  await vp.getByRole('button', { name: /^Save app\s*:\s*E2E Notes/ }).click();
   await vp.waitForTimeout(500);
   const saved = await (await visitorCtx.request.get(`${BASE}/api/v1/saved-apps`)).json();
   assert.deepEqual(saved.appIds, [appId]);
@@ -164,8 +226,12 @@ try {
   ]) {
     const res = await open(ed, path, name);
     assert.equal(res.status, 200, path);
+    const issues = await axeSerious(res.page);
+    assert.deepEqual(issues, [], `Accessibility issues on ${path}`);
   }
-  step('all admin pages render');
+  const editorPage = (await open(ed, `/admin/apps/${appId}`)).page;
+  assert.deepEqual(await axeSerious(editorPage), [], 'Accessibility issues in the app editor');
+  step('all admin pages render with no serious accessibility issues');
 
   assert.deepEqual(errors, [], `Browser errors:\n${errors.join('\n')}`);
   step('no browser errors');

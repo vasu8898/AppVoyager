@@ -34,7 +34,13 @@ interface EditableLike {
   platforms: EditorState['platforms'];
   features: EditorState['features'];
   useCases: { title: string; description: string; keywords: string[] }[];
-  sources: { sourceName: string; sourceUrl: string; sourceType: EditorState['sources'][number]['sourceType']; notes: string; verified: boolean }[];
+  sources: {
+    sourceName: string;
+    sourceUrl: string;
+    sourceType: EditorState['sources'][number]['sourceType'];
+    notes: string;
+    verified: boolean;
+  }[];
   sourceMeta: Record<string, { retrievedAt: Date | null; verifiedAt: Date | null }>;
   relations: EditorState['relations'];
 }
@@ -66,8 +72,17 @@ export function toEditorState(app: EditableLike): EditorState {
     categoryIds: app.categoryIds,
     primaryCategoryId: app.primaryCategoryId,
     platforms: app.platforms,
-    features: app.features.map((f) => ({ name: f.name, description: f.description, userBenefit: f.userBenefit, example: f.example })),
-    useCases: app.useCases.map((u) => ({ title: u.title, description: u.description, keywords: u.keywords.join(', ') })),
+    features: app.features.map((f) => ({
+      name: f.name,
+      description: f.description,
+      userBenefit: f.userBenefit,
+      example: f.example,
+    })),
+    useCases: app.useCases.map((u) => ({
+      title: u.title,
+      description: u.description,
+      keywords: u.keywords.join(', '),
+    })),
     sources: app.sources.map((s) => ({
       ...s,
       retrievedAt: app.sourceMeta[s.sourceUrl]?.retrievedAt?.toISOString() ?? null,

@@ -8,7 +8,8 @@ export const revalidate = 300;
 
 export const metadata = pageMetadata({
   title: 'App collections',
-  description: 'Hand-picked sets of useful apps for students, travellers, saving money, getting organised and more.',
+  description:
+    'Hand-picked sets of useful apps for students, travellers, saving money, getting organised and more.',
   path: '/collections',
 });
 
@@ -19,7 +20,8 @@ export default async function CollectionsPage() {
       <Breadcrumbs items={[{ name: 'Collections', href: '/collections' }]} />
       <h1 className="mt-6 text-4xl font-semibold tracking-[-0.03em]">Collections</h1>
       <p className="mt-2 max-w-2xl text-lg text-slate">
-        Short, opinionated lists put together by our editors, with a note on why each app made the cut.
+        Short, opinionated lists put together by our editors, with a note on why each app made the
+        cut.
       </p>
       {collections.length === 0 ? (
         <EmptyState className="mt-10" title="No collections yet">

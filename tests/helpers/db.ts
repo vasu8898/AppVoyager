@@ -34,18 +34,25 @@ export function useCleanDatabase() {
 
 export async function createUser(email: string, role?: AdminRole): Promise<string> {
   const db = testDb();
-  const [user] = await db<{ id: string }[]>`insert into auth.users (email) values (${email}) returning id`;
+  const [user] = await db<
+    { id: string }[]
+  >`insert into auth.users (email) values (${email}) returning id`;
   if (role) await db`insert into public.admin_roles (user_id, role) values (${user!.id}, ${role})`;
   return user!.id;
 }
 
-export async function staff(role: AdminRole, email = `${role}-${Math.random().toString(36).slice(2)}@test.local`): Promise<StaffContext> {
+export async function staff(
+  role: AdminRole,
+  email = `${role}-${Math.random().toString(36).slice(2)}@test.local`,
+): Promise<StaffContext> {
   const id = await createUser(email, role);
   return { user: { id, email }, role };
 }
 
 export async function categoryId(slug: string): Promise<string> {
-  const [row] = await testDb()<{ id: string }[]>`select id from public.categories where slug = ${slug}`;
+  const [row] = await testDb()<
+    { id: string }[]
+  >`select id from public.categories where slug = ${slug}`;
   if (!row) throw new Error(`No category ${slug}`);
   return row.id;
 }
@@ -71,11 +78,23 @@ export function fixtureApp(overrides: Partial<AppInputRaw> = {}): AppInputRaw {
     pricingModel: 'freemium',
     platforms: ['web', 'android', 'ios'],
     features: [
-      { name: 'Group balances', description: 'Shows who owes whom.', userBenefit: 'No more spreadsheets.', example: '' },
+      {
+        name: 'Group balances',
+        description: 'Shows who owes whom.',
+        userBenefit: 'No more spreadsheets.',
+        example: '',
+      },
     ],
-    useCases: [{ title: 'Split expenses with friends', description: '', keywords: ['roommates', 'trips'] }],
+    useCases: [
+      { title: 'Split expenses with friends', description: '', keywords: ['roommates', 'trips'] },
+    ],
     sources: [
-      { sourceName: 'Official site', sourceUrl: 'https://splitter.example.test', sourceType: 'official_website', verified: true },
+      {
+        sourceName: 'Official site',
+        sourceUrl: 'https://splitter.example.test',
+        sourceType: 'official_website',
+        verified: true,
+      },
     ],
     lastVerifiedAt: new Date().toISOString(),
     ...overrides,

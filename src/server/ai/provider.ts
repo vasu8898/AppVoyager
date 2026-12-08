@@ -17,7 +17,12 @@ export interface AiProvider {
   generateJson(request: JsonGenerationRequest): Promise<unknown>;
 }
 
-async function postJson(url: string, headers: Record<string, string>, body: unknown, timeoutMs: number) {
+async function postJson(
+  url: string,
+  headers: Record<string, string>,
+  body: unknown,
+  timeoutMs: number,
+) {
   let response: Response;
   try {
     response = await fetch(url, {
@@ -27,7 +32,10 @@ async function postJson(url: string, headers: Record<string, string>, body: unkn
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
-    throw new AppError('upstream_error', `AI provider unreachable: ${error instanceof Error ? error.message : 'error'}`);
+    throw new AppError(
+      'upstream_error',
+      `AI provider unreachable: ${error instanceof Error ? error.message : 'error'}`,
+    );
   }
   const text = await response.text();
   if (!response.ok) {
@@ -104,7 +112,13 @@ export class AnthropicProvider implements AiProvider {
         max_tokens: req.maxTokens ?? 4000,
         system: req.system,
         messages: [{ role: 'user', content: req.user }],
-        tools: [{ name: req.schemaName, description: 'Return the structured result.', input_schema: req.schema }],
+        tools: [
+          {
+            name: req.schemaName,
+            description: 'Return the structured result.',
+            input_schema: req.schema,
+          },
+        ],
         tool_choice: { type: 'tool', name: req.schemaName },
       },
       this.timeoutMs,
@@ -126,7 +140,10 @@ export function getAiProvider(): AiProvider {
   if (override) return override;
   const config = aiConfig();
   if (!config.enabled || !config.apiKey) {
-    throw new AppError('not_configured', 'AI content generation is not configured (set AI_PROVIDER and AI_API_KEY)');
+    throw new AppError(
+      'not_configured',
+      'AI content generation is not configured (set AI_PROVIDER and AI_API_KEY)',
+    );
   }
   if (config.provider === 'anthropic') {
     return new AnthropicProvider(
@@ -137,9 +154,17 @@ export function getAiProvider(): AiProvider {
     );
   }
   if (!config.model) {
-    throw new AppError('not_configured', 'Set AI_MODEL to the model your OpenAI-compatible provider should use');
+    throw new AppError(
+      'not_configured',
+      'Set AI_MODEL to the model your OpenAI-compatible provider should use',
+    );
   }
-  return new OpenAICompatibleProvider(config.apiKey, config.model, config.baseUrl ?? undefined, config.timeoutMs);
+  return new OpenAICompatibleProvider(
+    config.apiKey,
+    config.model,
+    config.baseUrl ?? undefined,
+    config.timeoutMs,
+  );
 }
 
 export function isAiAvailable(): boolean {

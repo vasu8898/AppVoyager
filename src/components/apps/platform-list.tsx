@@ -12,7 +12,15 @@ const ICONS: Record<Platform, typeof Globe> = {
   linux: Terminal,
 };
 
-export function PlatformList({ platforms, compact = false, className }: { platforms: Platform[]; compact?: boolean; className?: string }) {
+export function PlatformList({
+  platforms,
+  compact = false,
+  className,
+}: {
+  platforms: Platform[];
+  compact?: boolean;
+  className?: string;
+}) {
   if (platforms.length === 0) return null;
   if (compact) {
     return (
@@ -27,7 +35,10 @@ export function PlatformList({ platforms, compact = false, className }: { platfo
       {platforms.map((p) => {
         const Icon = ICONS[p];
         return (
-          <li key={p} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-1 text-xs text-ink/80">
+          <li
+            key={p}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-1 text-xs text-ink/80"
+          >
             <Icon className="size-3.5 text-slate" aria-hidden />
             {PLATFORM_LABELS[p]}
           </li>

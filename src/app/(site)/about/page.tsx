@@ -5,7 +5,8 @@ import { Breadcrumbs } from '@/components/seo/breadcrumbs';
 
 export const metadata = pageMetadata({
   title: 'About AppVoyager',
-  description: 'What AppVoyager is, how we choose apps, how we verify information, and our editorial principles.',
+  description:
+    'What AppVoyager is, how we choose apps, how we verify information, and our editorial principles.',
   path: '/about',
 });
 
@@ -38,19 +39,21 @@ export default function AboutPage() {
             Most of the apps that could help you, you’ve never heard of.
           </h1>
           <p className="mt-6 text-xl leading-relaxed text-ink/75">
-            AppVoyager explains apps in simple, practical language so you can find the ones that solve your everyday
-            problems, and understand what they actually do before you install anything.
+            AppVoyager explains apps in simple, practical language so you can find the ones that
+            solve your everyday problems, and understand what they actually do before you install
+            anything.
           </p>
 
           <h2 className="mt-12 text-2xl font-semibold text-ink">Why it exists</h2>
           <p>
-            App stores show names, ratings and screenshots. They rarely tell you which problem an app solves, who it is
-            for, or what it can’t do. So most people use a handful of apps and never find the tool that would have saved
-            them hours.
+            App stores show names, ratings and screenshots. They rarely tell you which problem an
+            app solves, who it is for, or what it can’t do. So most people use a handful of apps and
+            never find the tool that would have saved them hours.
           </p>
           <p>
-            Here you start from what you want to do (“split expenses with friends”, “learn English”) and we show you the
-            apps that help, with an explanation you can read in a couple of minutes.
+            Here you start from what you want to do (“split expenses with friends”, “learn English”)
+            and we show you the apps that help, with an explanation you can read in a couple of
+            minutes.
           </p>
 
           <h2 className="mt-12 text-2xl font-semibold text-ink">How apps are selected</h2>
@@ -67,13 +70,15 @@ export default function AboutPage() {
             How information is verified
           </h2>
           <p>
-            Our editors may use AI to draft a first version of a profile from the app’s official pages. That draft is
-            never published as it is. A person checks every claim against the sources, fixes what is wrong, marks each
-            source as verified and records the date. A second person approves the profile before it goes live.
+            Our editors may use AI to draft a first version of a profile from the app’s official
+            pages. That draft is never published as it is. A person checks every claim against the
+            sources, fixes what is wrong, marks each source as verified and records the date. A
+            second person approves the profile before it goes live.
           </p>
           <p>
-            Each profile shows when it was last checked. Apps change their features and prices often, so if you spot
-            something out of date, use “Report incorrect information” on the app’s page.
+            Each profile shows when it was last checked. Apps change their features and prices
+            often, so if you spot something out of date, use “Report incorrect information” on the
+            app’s page.
           </p>
 
           <h2 className="mt-12 text-2xl font-semibold text-ink">Editorial principles</h2>
@@ -90,7 +95,9 @@ export default function AboutPage() {
         <aside className="lg:pt-24">
           <div className="topo-pattern rounded-[var(--radius-panel)] bg-navy p-6 text-white">
             <h2 className="font-display text-xl font-semibold">Start exploring</h2>
-            <p className="mt-2 text-sm text-white/75">Tell us what you want to do and we’ll show you apps that help.</p>
+            <p className="mt-2 text-sm text-white/75">
+              Tell us what you want to do and we’ll show you apps that help.
+            </p>
             <Link
               href="/discover"
               className="mt-5 inline-flex h-10 items-center rounded-[var(--radius-control)] bg-white px-4 text-sm font-medium text-navy hover:bg-white/90"

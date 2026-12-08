@@ -18,8 +18,15 @@ export default async function PreviewAppPage({ params }: { params: Promise<{ id:
       <div className="sticky top-0 z-30 flex flex-wrap items-center gap-3 border-b border-brass/40 bg-brass-50 px-6 py-3 text-sm">
         <strong>Preview</strong>
         <StatusBadge status={app.status} />
-        <span className="text-ink/70">This is how the profile will look once published. Analytics are off here.</span>
-        <Link href={`/admin/apps/${app.id}`} className="ml-auto font-medium text-blue hover:underline underline-offset-4">Back to editor</Link>
+        <span className="text-ink/70">
+          This is how the profile will look once published. Analytics are off here.
+        </span>
+        <Link
+          href={`/admin/apps/${app.id}`}
+          className="ml-auto font-medium text-blue underline-offset-4 hover:underline"
+        >
+          Back to editor
+        </Link>
       </div>
       <div className="bg-mist">
         <AppProfile app={app} related={related} collections={[]} preview />

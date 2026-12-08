@@ -41,9 +41,12 @@ export class AppError extends Error {
 export const notFound = (what = 'Resource') => new AppError('not_found', `${what} not found`);
 export const forbidden = (message = 'You do not have permission to do that') =>
   new AppError('forbidden', message);
-export const unauthorized = (message = 'Please sign in first') => new AppError('unauthorized', message);
-export const validationFailed = (fields: Record<string, string>, message = 'Please fix the highlighted fields') =>
-  new AppError('validation_failed', message, fields);
+export const unauthorized = (message = 'Please sign in first') =>
+  new AppError('unauthorized', message);
+export const validationFailed = (
+  fields: Record<string, string>,
+  message = 'Please fix the highlighted fields',
+) => new AppError('validation_failed', message, fields);
 export const conflict = (message: string, fields?: Record<string, string>) =>
   new AppError('conflict', message, fields);
 
@@ -69,7 +72,8 @@ export function mapDbError(error: unknown): unknown {
   const code = pgErrorCode(error);
   if (code === '23505') {
     const constraint = pgConstraint(error) ?? '';
-    if (constraint.endsWith('_slug_key')) return conflict('That slug is already in use', { slug: 'Already in use' });
+    if (constraint.endsWith('_slug_key'))
+      return conflict('That slug is already in use', { slug: 'Already in use' });
     return conflict('That record already exists');
   }
   if (code === '23514' || code === 'P0001') {

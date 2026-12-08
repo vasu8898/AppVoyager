@@ -87,7 +87,8 @@ export function availableActions(status: ContentStatus, role: AdminRole | null):
     const { to } = WORKFLOW_ACTIONS[action];
     if (to === status) return false;
     if (action === 'unpublish' && status !== 'published') return false;
-    if (action === 'request_changes' && status !== 'in_review' && status !== 'approved') return false;
+    if (action === 'request_changes' && status !== 'in_review' && status !== 'approved')
+      return false;
     if (action === 'restore' && status !== 'archived') return false;
     return canTransition(status, to) && hasPermission(role, permissionForAction(action));
   });

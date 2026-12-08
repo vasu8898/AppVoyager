@@ -54,10 +54,12 @@ function render(value: unknown): string {
       .map((line) => `• ${line}`)
       .join('\n');
   }
-  return Object.entries(value as Record<string, unknown>)
-    .filter(([, v]) => v !== '' && v !== null && v !== undefined)
-    .map(([k, v]) => `${k}: ${String(v)}`)
-    .join('\n') || '—';
+  return (
+    Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== '' && v !== null && v !== undefined)
+      .map(([k, v]) => `${k}: ${String(v)}`)
+      .join('\n') || '—'
+  );
 }
 
 /** Field-by-field differences between two content snapshots. */

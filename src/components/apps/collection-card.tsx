@@ -8,12 +8,23 @@ export function CollectionCard({ collection }: { collection: CollectionSummary }
     <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-surface)] border border-line bg-white transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-[var(--shadow-lift)]">
       {collection.coverImage ? (
         // eslint-disable-next-line @next/next/no-img-element -- editorial cover from our storage
-        <img src={collection.coverImage} alt="" loading="lazy" className="aspect-[16/7] w-full object-cover" />
+        <img
+          src={collection.coverImage}
+          alt=""
+          loading="lazy"
+          className="aspect-[16/7] w-full object-cover"
+        />
       ) : (
         <div className="topo-pattern flex aspect-[16/7] items-end bg-navy p-4" aria-hidden>
           <div className="flex -space-x-2">
             {collection.previewApps.map((app) => (
-              <AppLogo key={app.slug} name={app.name} src={app.logoUrl} size={40} className="ring-2 ring-navy" />
+              <AppLogo
+                key={app.slug}
+                name={app.name}
+                src={app.logoUrl}
+                size={40}
+                className="ring-2 ring-navy"
+              />
             ))}
           </div>
         </div>

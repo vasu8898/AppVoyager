@@ -87,7 +87,8 @@ export default async function CategoryPage({ params }: Props) {
               </Button>
             }
           >
-            Our editors are still checking the first {category.name.toLowerCase()} apps against official sources.
+            Our editors are still checking the first {category.name.toLowerCase()} apps against
+            official sources.
           </EmptyState>
         ) : null}
 
@@ -98,7 +99,11 @@ export default async function CategoryPage({ params }: Props) {
         ) : null}
 
         {rest.length > 0 ? (
-          <Section title={featured.length ? `All ${category.name.toLowerCase()} apps` : `${category.name} apps`}>
+          <Section
+            title={
+              featured.length ? `All ${category.name.toLowerCase()} apps` : `${category.name} apps`
+            }
+          >
             <AppGrid apps={rest} />
           </Section>
         ) : null}

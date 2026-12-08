@@ -3,7 +3,10 @@ import { cn } from '@/lib/utils';
 const palette = ['#14213D', '#2563EB', '#24375F', '#1D4ED8', '#334155'];
 
 function initials(name: string) {
-  const words = name.replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/);
+  const words = name
+    .replace(/[^A-Za-z0-9 ]/g, ' ')
+    .trim()
+    .split(/\s+/);
   return ((words[0]?.[0] ?? '') + (words[1]?.[0] ?? '')).toUpperCase() || '?';
 }
 
@@ -43,7 +46,11 @@ export function AppLogo({
   return (
     <span
       aria-hidden
-      className={cn('grid shrink-0 place-items-center font-display font-semibold text-white', radius, className)}
+      className={cn(
+        'grid shrink-0 place-items-center font-display font-semibold text-white',
+        radius,
+        className,
+      )}
       style={{ ...style, backgroundColor: color, fontSize: size * 0.38 }}
     >
       {initials(name)}

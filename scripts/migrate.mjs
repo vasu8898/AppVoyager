@@ -21,7 +21,9 @@ if (args.has('--shim') && !/@(localhost|127\.0\.0\.1)(:\d+)?\//.test(url)) {
 const sql = postgres(url, { max: 1, onnotice: () => {} });
 try {
   const applied = await migrate(sql, { shim: args.has('--shim'), log: (m) => console.log(m) });
-  console.log(applied.length ? `Done: ${applied.length} migration(s) applied.` : 'Database is up to date.');
+  console.log(
+    applied.length ? `Done: ${applied.length} migration(s) applied.` : 'Database is up to date.',
+  );
 } catch (error) {
   console.error('Migration failed:', error instanceof Error ? error.message : error);
   process.exitCode = 1;

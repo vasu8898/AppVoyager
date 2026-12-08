@@ -39,7 +39,7 @@
     text-rendering: optimizeLegibility;
   }
   body {
-    @apply bg-mist text-ink font-sans antialiased;
+    @apply bg-mist font-sans text-ink antialiased;
     font-feature-settings: 'ss01', 'cv11';
   }
   h1,

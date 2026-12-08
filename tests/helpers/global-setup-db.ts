@@ -11,7 +11,9 @@ import { migrate } from '../../scripts/lib/migrator.mjs';
 export default async function setup() {
   const url = process.env.TEST_DATABASE_URL;
   if (!url) {
-    console.warn('\n[integration] TEST_DATABASE_URL is not set: integration tests will be skipped.\n');
+    console.warn(
+      '\n[integration] TEST_DATABASE_URL is not set: integration tests will be skipped.\n',
+    );
     return;
   }
   const target = new URL(url);

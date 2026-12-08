@@ -27,7 +27,10 @@ export interface QueryStat {
 }
 
 /** Most frequent searches over the period (lower-cased, trimmed). */
-export async function topSearches(db: Db, options: { days?: number; limit?: number; zeroResultsOnly?: boolean } = {}) {
+export async function topSearches(
+  db: Db,
+  options: { days?: number; limit?: number; zeroResultsOnly?: boolean } = {},
+) {
   return db<QueryStat[]>`
     select lower(trim(properties ->> 'query')) as query,
       count(*)::int as searches,

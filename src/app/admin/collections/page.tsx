@@ -13,15 +13,24 @@ export default async function AdminCollectionsPage() {
       <AdminPageHeader
         title="Collections"
         description="Curated lists of apps with an editorial note for each."
-        actions={<Button asChild><Link href="/admin/collections/new">New collection</Link></Button>}
+        actions={
+          <Button asChild>
+            <Link href="/admin/collections/new">New collection</Link>
+          </Button>
+        }
       />
       {collections.length === 0 ? (
-        <p className="rounded-[var(--radius-surface)] border border-dashed border-line-strong bg-white p-8 text-center text-sm text-slate">No collections yet.</p>
+        <p className="rounded-[var(--radius-surface)] border border-dashed border-line-strong bg-white p-8 text-center text-sm text-slate">
+          No collections yet.
+        </p>
       ) : (
         <ul className="divide-y divide-line rounded-[var(--radius-surface)] border border-line bg-white">
           {collections.map((c) => (
             <li key={c.id}>
-              <Link href={`/admin/collections/${c.id}`} className="flex flex-wrap items-center gap-3 px-4 py-3 hover:bg-mist">
+              <Link
+                href={`/admin/collections/${c.id}`}
+                className="flex flex-wrap items-center gap-3 px-4 py-3 hover:bg-mist"
+              >
                 <span className="min-w-0 flex-1">
                   <span className="font-medium">{c.title}</span>
                   <span className="block text-sm text-slate">/collections/{c.slug}</span>

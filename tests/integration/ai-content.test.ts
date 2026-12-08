@@ -2,7 +2,11 @@ import { afterEach, expect, it } from 'vitest';
 import { setAiProviderForTests, type AiProvider } from '@/server/ai/provider';
 import type { FetchedSource } from '@/server/ai/fetch-source';
 import { generateAppContent } from '@/server/services/ai-content';
-import { createApp, getEditableAppWithReadiness, transitionApp } from '@/server/services/admin-apps';
+import {
+  createApp,
+  getEditableAppWithReadiness,
+  transitionApp,
+} from '@/server/services/admin-apps';
 import { listAiJobs } from '@/server/repositories/ai-jobs';
 import { categoryId, describeDb, fixtureApp, staff, testDb, useCleanDatabase } from '../helpers/db';
 
@@ -31,16 +35,42 @@ const goodOutput = {
   targetAudience: ['Students'],
   realLifeExamples: ['A student keeps lecture notes in one place.'],
   features: [
-    { name: 'Sync', description: 'Syncs notes', userBenefit: 'Same notes everywhere', example: '', sourceUrl: SITE },
-    { name: 'Teleport', description: 'Invented', userBenefit: '', example: '', sourceUrl: 'https://made-up.example.test' },
+    {
+      name: 'Sync',
+      description: 'Syncs notes',
+      userBenefit: 'Same notes everywhere',
+      example: '',
+      sourceUrl: SITE,
+    },
+    {
+      name: 'Teleport',
+      description: 'Invented',
+      userBenefit: '',
+      example: '',
+      sourceUrl: 'https://made-up.example.test',
+    },
   ],
   useCases: [{ title: 'Keep notes in sync', description: '', keywords: ['notes'] }],
   advantages: ['Simple'],
   limitations: ['Needs an account'],
-  pricing: { model: 'paid', hasFreePlan: false, hasPaidPlan: true, summary: '$99/month', subscriptionInfo: '', limitations: '', sourceUrl: 'https://made-up.example.test/pricing' },
+  pricing: {
+    model: 'paid',
+    hasFreePlan: false,
+    hasPaidPlan: true,
+    summary: '$99/month',
+    subscriptionInfo: '',
+    limitations: '',
+    sourceUrl: 'https://made-up.example.test/pricing',
+  },
   platforms: ['web', 'ios', 'toaster'],
-  alternatives: [{ name: 'Fixture Splitter', reason: 'Also an app' }, { name: 'Unknown Rival', reason: '' }],
-  sourceReferences: [{ url: SITE, supports: 'features' }, { url: 'https://fabricated.example.test', supports: 'x' }],
+  alternatives: [
+    { name: 'Fixture Splitter', reason: 'Also an app' },
+    { name: 'Unknown Rival', reason: '' },
+  ],
+  sourceReferences: [
+    { url: SITE, supports: 'features' },
+    { url: 'https://fabricated.example.test', supports: 'x' },
+  ],
   missingInformation: ['Pricing'],
   warnings: [],
   confidence: 'medium',
@@ -56,7 +86,12 @@ describeDb('AI content generation', () => {
     await createApp(editor, fixtureApp(), { db }); // "Fixture Splitter" for alternative matching
     const id = await createApp(
       editor,
-      { name: 'Fixture Notes', slug: 'fixture-notes', websiteUrl: SITE, categoryIds: [await categoryId('productivity')] },
+      {
+        name: 'Fixture Notes',
+        slug: 'fixture-notes',
+        websiteUrl: SITE,
+        categoryIds: [await categoryId('productivity')],
+      },
       { db },
     );
     return { editor, id, db };
@@ -81,13 +116,18 @@ describeDb('AI content generation', () => {
     expect(app.relations).toHaveLength(1);
     // Not publishable until a human verifies.
     expect(readiness.ready).toBe(false);
-    expect(result.missingFields).toEqual(expect.arrayContaining(['lastVerifiedAt', 'verifiedSource', 'pricing']));
+    expect(result.missingFields).toEqual(
+      expect.arrayContaining(['lastVerifiedAt', 'verifiedSource', 'pricing']),
+    );
     expect(result.warnings.join(' ')).toMatch(/Pricing was not backed/);
     expect(result.warnings.join(' ')).toMatch(/Unknown Rival/);
 
     const [job] = await listAiJobs(db, id);
     expect(job).toMatchObject({ status: 'succeeded', provider: 'fake' });
-    expect(job!.sources.find((s) => s.url.endsWith('/pricing'))).toMatchObject({ ok: false, error: 'HTTP 404' });
+    expect(job!.sources.find((s) => s.url.endsWith('/pricing'))).toMatchObject({
+      ok: false,
+      error: 'HTTP 404',
+    });
   });
 
   it('AI output cannot be approved or published without human verification', async () => {
@@ -96,24 +136,40 @@ describeDb('AI content generation', () => {
     await generateAppContent(editor, id, { db, fetcher: fakeFetcher });
     const reviewer = await staff('reviewer');
     await transitionApp(editor, id, 'submit_for_review', { db });
-    await expect(transitionApp(reviewer, id, 'approve', { db })).rejects.toMatchObject({ code: 'validation_failed' });
+    await expect(transitionApp(reviewer, id, 'approve', { db })).rejects.toMatchObject({
+      code: 'validation_failed',
+    });
   });
 
   it('refuses to overwrite published or approved content', async () => {
     const { editor, id, db } = await draftApp();
     await transitionApp(editor, id, 'submit_for_review', { db });
     setAiProviderForTests(fakeProvider(goodOutput));
-    await expect(generateAppContent(editor, id, { db, fetcher: fakeFetcher })).rejects.toMatchObject({ code: 'conflict' });
+    await expect(
+      generateAppContent(editor, id, { db, fetcher: fakeFetcher }),
+    ).rejects.toMatchObject({ code: 'conflict' });
   });
 
   it('does not call the model when no source could be read, and records the failure', async () => {
     const { editor, id, db } = await draftApp();
     let called = false;
-    setAiProviderForTests({ name: 'fake', model: 'fake-1', generateJson: async () => ((called = true), goodOutput) });
-    const failing = async (url: string): Promise<FetchedSource> => ({
-      url, finalUrl: url, ok: false, title: '', text: '', retrievedAt: new Date(), error: 'HTTP 500',
+    setAiProviderForTests({
+      name: 'fake',
+      model: 'fake-1',
+      generateJson: async () => ((called = true), goodOutput),
     });
-    await expect(generateAppContent(editor, id, { db, fetcher: failing })).rejects.toMatchObject({ code: 'upstream_error' });
+    const failing = async (url: string): Promise<FetchedSource> => ({
+      url,
+      finalUrl: url,
+      ok: false,
+      title: '',
+      text: '',
+      retrievedAt: new Date(),
+      error: 'HTTP 500',
+    });
+    await expect(generateAppContent(editor, id, { db, fetcher: failing })).rejects.toMatchObject({
+      code: 'upstream_error',
+    });
     expect(called).toBe(false);
     const [job] = await listAiJobs(db, id);
     expect(job?.status).toBe('failed');
@@ -122,7 +178,12 @@ describeDb('AI content generation', () => {
   it('fill_empty keeps human-written fields', async () => {
     const { editor, id, db } = await draftApp();
     const { updateApp } = await import('@/server/services/admin-apps');
-    await updateApp(editor, id, { name: 'Fixture Notes', slug: 'fixture-notes', websiteUrl: SITE, tagline: 'Human tagline' }, { db });
+    await updateApp(
+      editor,
+      id,
+      { name: 'Fixture Notes', slug: 'fixture-notes', websiteUrl: SITE, tagline: 'Human tagline' },
+      { db },
+    );
     setAiProviderForTests(fakeProvider(goodOutput));
     await generateAppContent(editor, id, { db, fetcher: fakeFetcher, mode: 'fill_empty' });
     const { app } = (await getEditableAppWithReadiness(id, db))!;

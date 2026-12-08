@@ -100,11 +100,7 @@ export async function getAppCardsByIds(
 
 export type CardListKind = 'featured' | 'hidden_gems' | 'recent' | 'free';
 
-export async function listAppCards(
-  db: Db,
-  kind: CardListKind,
-  limit = 8,
-): Promise<AppCard[]> {
+export async function listAppCards(db: Db, kind: CardListKind, limit = 8): Promise<AppCard[]> {
   const rows = await db<CardRow[]>`
     select ${cardColumns(db)}
     from public.apps a
@@ -384,7 +380,12 @@ function toCollectionSummary(row: CollectionRow): CollectionSummary {
 
 export async function listCollections(
   db: Db,
-  options: { categoryId?: string; containsAppInCategory?: string; featuredFirst?: boolean; limit?: number } = {},
+  options: {
+    categoryId?: string;
+    containsAppInCategory?: string;
+    featuredFirst?: boolean;
+    limit?: number;
+  } = {},
 ): Promise<CollectionSummary[]> {
   const rows = await db<CollectionRow[]>`
     select ${collectionColumns(db, true)}
@@ -461,7 +462,11 @@ export async function resolveSlugRedirect(
   oldSlug: string,
 ): Promise<string | null> {
   const table =
-    entityType === 'app' ? db`public.apps` : entityType === 'category' ? db`public.categories` : db`public.collections`;
+    entityType === 'app'
+      ? db`public.apps`
+      : entityType === 'category'
+        ? db`public.categories`
+        : db`public.collections`;
   const [row] = await db<{ slug: string }[]>`
     select t.slug from public.slug_history h
     join ${table} t on t.id = h.entity_id

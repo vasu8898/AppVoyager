@@ -41,7 +41,10 @@ export function SiteFooter() {
             <ul className="mt-3 space-y-2 text-sm">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-white/70 hover:text-white hover:underline underline-offset-4">
+                  <Link
+                    href={l.href}
+                    className="text-white/70 underline-offset-4 hover:text-white hover:underline"
+                  >
                     {l.label}
                   </Link>
                 </li>
@@ -51,7 +54,9 @@ export function SiteFooter() {
         ))}
         <div>
           <h2 className="font-sans text-sm font-semibold text-white">Know a useful app?</h2>
-          <p className="mt-3 text-sm text-white/70">Tell us about it and our editors will take a look.</p>
+          <p className="mt-3 text-sm text-white/70">
+            Tell us about it and our editors will take a look.
+          </p>
           <div className="mt-4">
             <FeedbackDialog kind="suggest_app" triggerLabel="Suggest an app" tone="inverted" />
           </div>
@@ -59,7 +64,8 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <p className="mx-auto max-w-6xl px-4 py-6 text-xs text-white/50 sm:px-6 lg:px-8">
-          © {new Date().getFullYear()} {SITE.name}. App names and logos belong to their owners. Listings are editorial and never paid.
+          © {new Date().getFullYear()} {SITE.name}. App names and logos belong to their owners.
+          Listings are editorial and never paid.
         </p>
       </div>
     </footer>

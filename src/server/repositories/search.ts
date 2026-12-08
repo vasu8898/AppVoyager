@@ -64,6 +64,12 @@ export async function countSearchResults(db: Db, q: SearchQuery): Promise<number
   return rows[0] ? Number(rows[0].totalCount) : 0;
 }
 
-export async function searchSuggestions(db: Db, prefix: string, limit = 6): Promise<SearchSuggestion[]> {
-  return db<SearchSuggestion[]>`select kind, label, slug from public.search_suggestions(${prefix}, ${limit})`;
+export async function searchSuggestions(
+  db: Db,
+  prefix: string,
+  limit = 6,
+): Promise<SearchSuggestion[]> {
+  return db<
+    SearchSuggestion[]
+  >`select kind, label, slug from public.search_suggestions(${prefix}, ${limit})`;
 }

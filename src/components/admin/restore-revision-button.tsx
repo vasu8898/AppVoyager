@@ -15,12 +15,21 @@ export function RestoreRevisionButton({ appId, revision }: { appId: string; revi
         variant="secondary"
         disabled={busy}
         onClick={async () => {
-          if (!window.confirm(`Restore the content of revision #${revision}? The current version stays in the history.`)) return;
+          if (
+            !window.confirm(
+              `Restore the content of revision #${revision}? The current version stays in the history.`,
+            )
+          )
+            return;
           setBusy(true);
           setError(null);
-          const res = await fetch(`/api/v1/admin/apps/${appId}/revisions/${revision}/restore`, { method: 'POST' });
+          const res = await fetch(`/api/v1/admin/apps/${appId}/revisions/${revision}/restore`, {
+            method: 'POST',
+          });
           if (!res.ok) {
-            const body = (await res.json().catch(() => null)) as { error?: { message: string } } | null;
+            const body = (await res.json().catch(() => null)) as {
+              error?: { message: string };
+            } | null;
             setError(body?.error?.message ?? 'Restore failed');
             setBusy(false);
             return;

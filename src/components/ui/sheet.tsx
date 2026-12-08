@@ -24,7 +24,8 @@ export function SheetContent({
         className={cn(
           'fixed z-50 flex flex-col bg-white shadow-xl focus:outline-none',
           side === 'right' && 'inset-y-0 right-0 w-[min(22rem,90vw)] p-6',
-          side === 'bottom' && 'inset-x-0 bottom-0 max-h-[85vh] rounded-t-[var(--radius-panel)] p-6',
+          side === 'bottom' &&
+            'inset-x-0 bottom-0 max-h-[85vh] rounded-t-[var(--radius-panel)] p-6',
           className,
         )}
         {...props}
@@ -45,7 +46,11 @@ export const DialogClose = DialogPrimitive.Close;
 export const DialogTitle = DialogPrimitive.Title;
 export const DialogDescription = DialogPrimitive.Description;
 
-export function DialogContent({ className, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content>) {
+export function DialogContent({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px]" />

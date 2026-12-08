@@ -27,11 +27,15 @@ export default async function AdminAppsPage({
     limit: PAGE_SIZE,
     offset: (f.page - 1) * PAGE_SIZE,
   });
-  const tabs = [{ value: undefined, label: 'All' }, ...CONTENT_STATUSES.map((s) => ({ value: s, label: STATUS_LABELS[s] }))];
+  const tabs = [
+    { value: undefined, label: 'All' },
+    ...CONTENT_STATUSES.map((s) => ({ value: s, label: STATUS_LABELS[s] })),
+  ];
   const href = (next: Record<string, string | number | undefined>) => {
     const p = new URLSearchParams();
     const merged = { status: f.status, q: f.q || undefined, ...next };
-    for (const [k, v] of Object.entries(merged)) if (v !== undefined && v !== '') p.set(k, String(v));
+    for (const [k, v] of Object.entries(merged))
+      if (v !== undefined && v !== '') p.set(k, String(v));
     return `/admin/apps${p.size ? `?${p}` : ''}`;
   };
 
@@ -64,13 +68,30 @@ export default async function AdminAppsPage({
         </nav>
         <form action="/admin/apps" className="flex gap-2">
           {f.status ? <input type="hidden" name="status" value={f.status} /> : null}
-          <label htmlFor="admin-app-search" className="sr-only">Search apps</label>
-          <Input id="admin-app-search" name="q" defaultValue={f.q} placeholder="Search by name or slug" className="w-56" />
-          <Button type="submit" variant="secondary">Search</Button>
+          <label htmlFor="admin-app-search" className="sr-only">
+            Search apps
+          </label>
+          <Input
+            id="admin-app-search"
+            name="q"
+            defaultValue={f.q}
+            placeholder="Search by name or slug"
+            className="w-56"
+          />
+          <Button type="submit" variant="secondary">
+            Search
+          </Button>
         </form>
       </div>
-      <AppTable apps={items} empty={f.q || f.status ? 'No apps match these filters.' : 'No apps yet. Add the first one.'} />
-      <Pagination page={f.page} totalPages={Math.max(1, Math.ceil(total / PAGE_SIZE))} hrefFor={(page) => href({ page })} />
+      <AppTable
+        apps={items}
+        empty={f.q || f.status ? 'No apps match these filters.' : 'No apps yet. Add the first one.'}
+      />
+      <Pagination
+        page={f.page}
+        totalPages={Math.max(1, Math.ceil(total / PAGE_SIZE))}
+        hrefFor={(page) => href({ page })}
+      />
     </>
   );
 }

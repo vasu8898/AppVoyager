@@ -5,7 +5,9 @@ import { getDb } from '@/server/db/client';
 import { listAdminCollections } from '@/server/repositories/admin-taxonomy';
 import { createCollection } from '@/server/services/admin-taxonomy';
 
-export const GET = adminRoute(null, async () => json({ items: await listAdminCollections(getDb()) }));
+export const GET = adminRoute(null, async () =>
+  json({ items: await listAdminCollections(getDb()) }),
+);
 
 export const POST = adminRoute('collection.manage', async (request, staff) => {
   const body = await readJson(request, z.record(z.string(), z.unknown()));

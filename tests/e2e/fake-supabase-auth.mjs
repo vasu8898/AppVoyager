@@ -6,13 +6,22 @@ import http from 'node:http';
 const users = new Map(); // token -> user
 
 export function b64url(value) {
-  return Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)).toString('base64url');
+  return Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)).toString(
+    'base64url',
+  );
 }
 
 /** HS256-style JWT: auth-js verifies HS* tokens by calling /auth/v1/user, which we answer. */
 export function issueSession(user) {
   const now = Math.floor(Date.now() / 1000);
-  const payload = { sub: user.id, email: user.email, role: 'authenticated', aud: 'authenticated', iat: now, exp: now + 3600 };
+  const payload = {
+    sub: user.id,
+    email: user.email,
+    role: 'authenticated',
+    aud: 'authenticated',
+    iat: now,
+    exp: now + 3600,
+  };
   const token = `${b64url({ alg: 'HS256', typ: 'JWT' })}.${b64url(payload)}.${b64url('test-signature')}`;
   users.set(token, user);
   return {
@@ -21,7 +30,15 @@ export function issueSession(user) {
     expires_in: 3600,
     expires_at: now + 3600,
     refresh_token: 'test-refresh-token',
-    user: { id: user.id, aud: 'authenticated', role: 'authenticated', email: user.email, app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() },
+    user: {
+      id: user.id,
+      aud: 'authenticated',
+      role: 'authenticated',
+      email: user.email,
+      app_metadata: {},
+      user_metadata: {},
+      created_at: new Date().toISOString(),
+    },
   };
 }
 
@@ -31,7 +48,20 @@ export function startFakeAuth(port = 54321) {
     if (req.method === 'GET' && req.url?.startsWith('/auth/v1/user')) {
       const user = users.get(token);
       res.writeHead(user ? 200 : 401, { 'content-type': 'application/json' });
-      res.end(JSON.stringify(user ? { id: user.id, aud: 'authenticated', role: 'authenticated', email: user.email, app_metadata: {}, user_metadata: {} } : { code: 401, msg: 'invalid token' }));
+      res.end(
+        JSON.stringify(
+          user
+            ? {
+                id: user.id,
+                aud: 'authenticated',
+                role: 'authenticated',
+                email: user.email,
+                app_metadata: {},
+                user_metadata: {},
+              }
+            : { code: 401, msg: 'invalid token' },
+        ),
+      );
       return;
     }
     if (req.url?.startsWith('/auth/v1/logout')) {

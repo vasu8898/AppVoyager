@@ -19,14 +19,21 @@ interface SavedState {
   error: string | null;
 }
 
-const SessionContext = createContext<SessionState>({ status: 'loading', email: null, isStaff: false, authEnabled: false });
+const SessionContext = createContext<SessionState>({
+  status: 'loading',
+  email: null,
+  isStaff: false,
+  authEnabled: false,
+});
 const SavedContext = createContext<SavedState | null>(null);
 
 function readLocal(): string[] {
   try {
     const raw = window.localStorage.getItem(LOCAL_SAVED_APPS_KEY);
     const parsed = raw ? (JSON.parse(raw) as unknown) : [];
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string').slice(0, 500) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((x): x is string => typeof x === 'string').slice(0, 500)
+      : [];
   } catch {
     return [];
   }
@@ -46,7 +53,12 @@ function writeLocal(ids: string[]) {
  * anything saved before signing in is merged once.
  */
 export function SessionProvider({ children }: { children: React.ReactNode }) {
-  const [session, setSession] = useState<SessionState>({ status: 'loading', email: null, isStaff: false, authEnabled: false });
+  const [session, setSession] = useState<SessionState>({
+    status: 'loading',
+    email: null,
+    isStaff: false,
+    authEnabled: false,
+  });
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -66,12 +78,22 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       } catch {}
       if (cancelled) return;
       if (!me.user) {
-        setSession({ status: 'signed_out', email: null, isStaff: false, authEnabled: me.authEnabled });
+        setSession({
+          status: 'signed_out',
+          email: null,
+          isStaff: false,
+          authEnabled: me.authEnabled,
+        });
         setSavedIds(new Set(local));
         setReady(true);
         return;
       }
-      setSession({ status: 'signed_in', email: me.user.email, isStaff: me.isStaff, authEnabled: true });
+      setSession({
+        status: 'signed_in',
+        email: me.user.email,
+        isStaff: me.isStaff,
+        authEnabled: true,
+      });
       try {
         const res = local.length
           ? await fetch('/api/v1/saved-apps/merge', {

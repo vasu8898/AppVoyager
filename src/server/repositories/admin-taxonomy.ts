@@ -132,7 +132,9 @@ export async function getAdminCollection(db: Db, id: string) {
     from public.collections col where col.id = ${id}
   `;
   if (!row) return null;
-  const entries = await db<{ appId: string; editorialNote: string; appName: string; appStatus: string }[]>`
+  const entries = await db<
+    { appId: string; editorialNote: string; appName: string; appStatus: string }[]
+  >`
     select ca.app_id, ca.editorial_note, a.name as app_name, a.status::text as app_status
     from public.collection_apps ca join public.apps a on a.id = ca.app_id
     where ca.collection_id = ${id}
@@ -161,7 +163,11 @@ export async function insertCollection(db: Db, input: CollectionInput, userId: s
   return row!.id;
 }
 
-export async function updateCollection(db: Db, id: string, input: CollectionInput): Promise<boolean> {
+export async function updateCollection(
+  db: Db,
+  id: string,
+  input: CollectionInput,
+): Promise<boolean> {
   const rows = await db`
     update public.collections set ${db(collectionValues(input))} where id = ${id} returning id
   `;
@@ -189,7 +195,11 @@ export async function setCollectionEntries(
   `;
 }
 
-export async function setCollectionStatus(db: Db, id: string, status: PublishStatus): Promise<boolean> {
+export async function setCollectionStatus(
+  db: Db,
+  id: string,
+  status: PublishStatus,
+): Promise<boolean> {
   const rows = await db`
     update public.collections set
       status = ${status},

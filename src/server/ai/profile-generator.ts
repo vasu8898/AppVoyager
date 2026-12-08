@@ -65,7 +65,13 @@ export const aiProfileSchema = z.object({
   platforms: z
     .array(z.string())
     .catch([])
-    .transform((p) => [...new Set(p.map((x) => x.toLowerCase()).filter((x): x is Platform => (PLATFORMS as readonly string[]).includes(x)))]),
+    .transform((p) => [
+      ...new Set(
+        p
+          .map((x) => x.toLowerCase())
+          .filter((x): x is Platform => (PLATFORMS as readonly string[]).includes(x)),
+      ),
+    ]),
   alternatives: z
     .array(z.object({ name: str(120), reason: str(500) }))
     .catch([])
@@ -86,15 +92,22 @@ export const AI_PROFILE_JSON_SCHEMA = {
   additionalProperties: false,
   properties: {
     tagline: { type: 'string', description: 'Max ~12 words. Plain English, no hype.' },
-    shortDescription: { type: 'string', description: '1–2 sentences: what it is and who it is for.' },
+    shortDescription: {
+      type: 'string',
+      description: '1–2 sentences: what it is and who it is for.',
+    },
     whatItDoes: { type: 'string', description: 'Simple explanation of what the app does.' },
-    problemSolved: { type: 'string', description: 'The everyday problem that makes someone want this app.' },
+    problemSolved: {
+      type: 'string',
+      description: 'The everyday problem that makes someone want this app.',
+    },
     howItHelps: { type: 'string', description: 'Practical ways it makes life easier.' },
     targetAudience: { type: 'array', items: { type: 'string' } },
     realLifeExamples: {
       type: 'array',
       items: { type: 'string' },
-      description: '3–5 realistic scenarios, each one or two sentences, consistent with the sources.',
+      description:
+        '3–5 realistic scenarios, each one or two sentences, consistent with the sources.',
     },
     features: {
       type: 'array',
@@ -106,7 +119,10 @@ export const AI_PROFILE_JSON_SCHEMA = {
           description: { type: 'string', description: 'What it does.' },
           userBenefit: { type: 'string', description: 'Why it matters to the user.' },
           example: { type: 'string', description: 'A short practical example.' },
-          sourceUrl: { type: ['string', 'null'], description: 'Exact URL of the source that mentions this feature.' },
+          sourceUrl: {
+            type: ['string', 'null'],
+            description: 'Exact URL of the source that mentions this feature.',
+          },
         },
         required: ['name', 'description', 'userBenefit', 'example', 'sourceUrl'],
       },
@@ -117,7 +133,10 @@ export const AI_PROFILE_JSON_SCHEMA = {
         type: 'object',
         additionalProperties: false,
         properties: {
-          title: { type: 'string', description: 'Phrased like a user goal, e.g. "Split expenses with friends".' },
+          title: {
+            type: 'string',
+            description: 'Phrased like a user goal, e.g. "Split expenses with friends".',
+          },
           description: { type: 'string' },
           keywords: { type: 'array', items: { type: 'string' } },
         },
@@ -136,9 +155,20 @@ export const AI_PROFILE_JSON_SCHEMA = {
         summary: { type: 'string' },
         subscriptionInfo: { type: 'string' },
         limitations: { type: 'string' },
-        sourceUrl: { type: ['string', 'null'], description: 'Exact source URL stating the pricing, or null.' },
+        sourceUrl: {
+          type: ['string', 'null'],
+          description: 'Exact source URL stating the pricing, or null.',
+        },
       },
-      required: ['model', 'hasFreePlan', 'hasPaidPlan', 'summary', 'subscriptionInfo', 'limitations', 'sourceUrl'],
+      required: [
+        'model',
+        'hasFreePlan',
+        'hasPaidPlan',
+        'summary',
+        'subscriptionInfo',
+        'limitations',
+        'sourceUrl',
+      ],
     },
     platforms: { type: 'array', items: { type: 'string', enum: [...PLATFORMS] } },
     alternatives: {
@@ -164,9 +194,24 @@ export const AI_PROFILE_JSON_SCHEMA = {
     confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
   },
   required: [
-    'tagline', 'shortDescription', 'whatItDoes', 'problemSolved', 'howItHelps', 'targetAudience',
-    'realLifeExamples', 'features', 'useCases', 'advantages', 'limitations', 'pricing', 'platforms',
-    'alternatives', 'sourceReferences', 'missingInformation', 'warnings', 'confidence',
+    'tagline',
+    'shortDescription',
+    'whatItDoes',
+    'problemSolved',
+    'howItHelps',
+    'targetAudience',
+    'realLifeExamples',
+    'features',
+    'useCases',
+    'advantages',
+    'limitations',
+    'pricing',
+    'platforms',
+    'alternatives',
+    'sourceReferences',
+    'missingInformation',
+    'warnings',
+    'confidence',
   ],
 } as const;
 
@@ -223,7 +268,7 @@ export function groundProfile(raw: unknown, sources: FetchedSource[]): GroundedP
     fetched.set(normaliseUrl(s.url), s.url);
     fetched.set(normaliseUrl(s.finalUrl), s.url);
   }
-  const known = (url: string | null) => (url ? fetched.get(normaliseUrl(url)) ?? null : null);
+  const known = (url: string | null) => (url ? (fetched.get(normaliseUrl(url)) ?? null) : null);
 
   // Source references: only URLs we actually fetched.
   const refs = profile.sourceReferences.filter((r) => known(r.url));
@@ -235,7 +280,8 @@ export function groundProfile(raw: unknown, sources: FetchedSource[]): GroundedP
   // Features must cite a fetched source.
   const grounded = profile.features.filter((f) => known(f.sourceUrl));
   const dropped = profile.features.length - grounded.length;
-  if (dropped > 0) warnings.push(`Removed ${dropped} feature(s) that did not cite a fetched source.`);
+  if (dropped > 0)
+    warnings.push(`Removed ${dropped} feature(s) that did not cite a fetched source.`);
   profile.features = grounded.map((f) => ({ ...f, sourceUrl: known(f.sourceUrl) }));
 
   // Pricing must cite a fetched source, otherwise it is unknown.
@@ -295,14 +341,20 @@ export function mergeProfile(
   const applied: string[] = [];
   const next: AppInput = { ...current };
 
-  const setText = <K extends 'tagline' | 'shortDescription' | 'whatItDoes' | 'problemSolved' | 'howItHelps'>(key: K) => {
+  const setText = <
+    K extends 'tagline' | 'shortDescription' | 'whatItDoes' | 'problemSolved' | 'howItHelps',
+  >(
+    key: K,
+  ) => {
     const value = profile[key];
     if (value && (replace || !current[key])) {
       next[key] = value;
       applied.push(key);
     }
   };
-  const setList = <K extends 'targetAudience' | 'realLifeExamples' | 'advantages' | 'limitations'>(key: K) => {
+  const setList = <K extends 'targetAudience' | 'realLifeExamples' | 'advantages' | 'limitations'>(
+    key: K,
+  ) => {
     const value = profile[key];
     if (value.length && (replace || current[key].length === 0)) {
       next[key] = value;
@@ -322,7 +374,10 @@ export function mergeProfile(
 
   if (profile.features.length && (replace || current.features.length === 0)) {
     next.features = profile.features.map(({ name, description, userBenefit, example }) => ({
-      name, description, userBenefit, example,
+      name,
+      description,
+      userBenefit,
+      example,
     }));
     applied.push('features');
   }
@@ -381,7 +436,9 @@ function guessSourceType(url: string, app: AppInput) {
   if (lower.includes('play.google.com')) return 'play_store' as const;
   if (/\/pricing|\/plans|\/premium/.test(lower)) return 'pricing_page' as const;
   if (app.websiteUrl && sameSite(url, app.websiteUrl)) {
-    return /\/(docs|help|support|guide)/.test(lower) ? ('official_docs' as const) : ('official_website' as const);
+    return /\/(docs|help|support|guide)/.test(lower)
+      ? ('official_docs' as const)
+      : ('official_website' as const);
   }
   return 'other' as const;
 }

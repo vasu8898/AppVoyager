@@ -35,24 +35,26 @@ describeDb('database workflow guard', () => {
       insert into public.apps (name, slug, website_url, status)
       values ('Guarded', 'guarded', 'https://guarded.example.test', 'in_review') returning id
     `;
-    await expect(db`update public.apps set status = 'published' where id = ${app!.id}`).rejects.toThrow(
-      /Invalid status transition/,
-    );
+    await expect(
+      db`update public.apps set status = 'published' where id = ${app!.id}`,
+    ).rejects.toThrow(/Invalid status transition/);
     await db`update public.apps set status = 'approved' where id = ${app!.id}`;
-    await expect(db`update public.apps set status = 'published' where id = ${app!.id}`).rejects.toThrow(
-      /last verified date/,
-    );
+    await expect(
+      db`update public.apps set status = 'published' where id = ${app!.id}`,
+    ).rejects.toThrow(/last verified date/);
     await db`update public.apps set last_verified_at = now() where id = ${app!.id}`;
     await db`
       insert into public.app_sources (app_id, source_name, source_url)
       values (${app!.id}, 'Site', 'https://guarded.example.test')
     `;
-    await expect(db`update public.apps set status = 'published' where id = ${app!.id}`).rejects.toThrow(
-      /verified source/,
-    );
+    await expect(
+      db`update public.apps set status = 'published' where id = ${app!.id}`,
+    ).rejects.toThrow(/verified source/);
     await db`update public.app_sources set verified_at = now() where app_id = ${app!.id}`;
     await db`update public.apps set status = 'published' where id = ${app!.id}`;
-    const [row] = await db<{ publishedAt: Date | null }[]>`select published_at from public.apps where id = ${app!.id}`;
+    const [row] = await db<
+      { publishedAt: Date | null }[]
+    >`select published_at from public.apps where id = ${app!.id}`;
     expect(row!.publishedAt).toBeInstanceOf(Date);
   });
 
@@ -62,10 +64,14 @@ describeDb('database workflow guard', () => {
       insert into public.apps (name, slug, status) values ('Back', 'back', 'in_review') returning id
     `;
     await db`update public.apps set status = 'approved' where id = ${app!.id}`;
-    let [row] = await db<{ approvedAt: Date | null }[]>`select approved_at from public.apps where id = ${app!.id}`;
+    let [row] = await db<
+      { approvedAt: Date | null }[]
+    >`select approved_at from public.apps where id = ${app!.id}`;
     expect(row!.approvedAt).not.toBeNull();
     await db`update public.apps set status = 'draft' where id = ${app!.id}`;
-    [row] = await db<{ approvedAt: Date | null }[]>`select approved_at from public.apps where id = ${app!.id}`;
+    [row] = await db<
+      { approvedAt: Date | null }[]
+    >`select approved_at from public.apps where id = ${app!.id}`;
     expect(row!.approvedAt).toBeNull();
   });
 

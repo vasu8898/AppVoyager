@@ -4,9 +4,21 @@ import { cn } from '@/lib/utils';
 
 const tones = {
   info: { className: 'border-blue/20 bg-blue-50 text-ink', Icon: Info, iconClass: 'text-blue' },
-  success: { className: 'border-success/20 bg-success-50 text-ink', Icon: CheckCircle2, iconClass: 'text-success' },
-  warning: { className: 'border-warning/25 bg-warning-50 text-ink', Icon: AlertTriangle, iconClass: 'text-warning' },
-  danger: { className: 'border-danger/20 bg-danger-50 text-ink', Icon: XCircle, iconClass: 'text-danger' },
+  success: {
+    className: 'border-success/20 bg-success-50 text-ink',
+    Icon: CheckCircle2,
+    iconClass: 'text-success',
+  },
+  warning: {
+    className: 'border-warning/25 bg-warning-50 text-ink',
+    Icon: AlertTriangle,
+    iconClass: 'text-warning',
+  },
+  danger: {
+    className: 'border-danger/20 bg-danger-50 text-ink',
+    Icon: XCircle,
+    iconClass: 'text-danger',
+  },
 } as const;
 
 export function Alert({
@@ -24,7 +36,11 @@ export function Alert({
   return (
     <div
       role={tone === 'danger' ? 'alert' : 'status'}
-      className={cn('flex gap-3 rounded-[var(--radius-surface)] border p-4 text-sm', toneClass, className)}
+      className={cn(
+        'flex gap-3 rounded-[var(--radius-surface)] border p-4 text-sm',
+        toneClass,
+        className,
+      )}
     >
       <Icon className={cn('mt-0.5 size-4 shrink-0', iconClass)} aria-hidden />
       <div className="space-y-1">

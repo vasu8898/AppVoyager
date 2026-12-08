@@ -2,7 +2,13 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
 /** Mark: a route drawn as a "V" that ends at a brass destination dot. */
-export function LogoMark({ className, inverted = false }: { className?: string; inverted?: boolean }) {
+export function LogoMark({
+  className,
+  inverted = false,
+}: {
+  className?: string;
+  inverted?: boolean;
+}) {
   return (
     <svg viewBox="0 0 32 32" className={cn('size-8', className)} aria-hidden focusable="false">
       <rect width="32" height="32" rx="9" fill={inverted ? '#ffffff' : '#14213D'} />

@@ -52,13 +52,20 @@ export function SavedAppsView() {
           <Link href="/login?next=/saved">Sign in to sync</Link>
         </Button>
       ) : null}
-      {error ? <Alert tone="danger" className="mt-6">{error}</Alert> : null}
+      {error ? (
+        <Alert tone="danger" className="mt-6">
+          {error}
+        </Alert>
+      ) : null}
 
       <div className="mt-10" aria-busy={apps === null}>
         {apps === null ? (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading saved apps">
             {[0, 1, 2].map((i) => (
-              <li key={i} className="h-48 animate-pulse rounded-[var(--radius-surface)] bg-white ring-1 ring-line" />
+              <li
+                key={i}
+                className="h-48 animate-pulse rounded-[var(--radius-surface)] bg-white ring-1 ring-line"
+              />
             ))}
           </ul>
         ) : apps.length === 0 ? (

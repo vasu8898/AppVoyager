@@ -56,8 +56,10 @@ export async function assertPublicUrl(raw: string): Promise<URL> {
   } catch {
     throw new Error('Invalid URL');
   }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('Only http(s) URLs are allowed');
-  if (url.port && url.port !== '80' && url.port !== '443') throw new Error('Non-standard ports are not allowed');
+  if (url.protocol !== 'https:' && url.protocol !== 'http:')
+    throw new Error('Only http(s) URLs are allowed');
+  if (url.port && url.port !== '80' && url.port !== '443')
+    throw new Error('Non-standard ports are not allowed');
   if (url.username || url.password) throw new Error('URLs with credentials are not allowed');
   const host = url.hostname.replace(/^\[|\]$/g, '');
   if (host === 'localhost' || host.endsWith('.local') || host.endsWith('.internal')) {
@@ -71,14 +73,29 @@ export async function assertPublicUrl(raw: string): Promise<URL> {
 }
 
 const ENTITIES: Record<string, string> = {
-  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—',
-  hellip: '…', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', copy: '©', reg: '®', trade: '™',
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  ndash: '–',
+  mdash: '—',
+  hellip: '…',
+  rsquo: '’',
+  lsquo: '‘',
+  rdquo: '”',
+  ldquo: '“',
+  copy: '©',
+  reg: '®',
+  trade: '™',
 };
 
 export function decodeEntities(text: string): string {
   return text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (match, code: string) => {
     if (code[0] === '#') {
-      const n = code[1]?.toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+      const n =
+        code[1]?.toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
       return Number.isFinite(n) && n > 0 && n < 0x110000 ? String.fromCodePoint(n) : match;
     }
     return ENTITIES[code.toLowerCase()] ?? match;
@@ -109,7 +126,13 @@ export type SourceFetcher = (url: string) => Promise<FetchedSource>;
 export const fetchSource: SourceFetcher = async (rawUrl) => {
   const retrievedAt = new Date();
   const fail = (error: string, finalUrl = rawUrl): FetchedSource => ({
-    url: rawUrl, finalUrl, ok: false, title: '', text: '', retrievedAt, error,
+    url: rawUrl,
+    finalUrl,
+    ok: false,
+    title: '',
+    text: '',
+    retrievedAt,
+    error,
   });
   try {
     let current = await assertPublicUrl(rawUrl);
@@ -125,7 +148,8 @@ export const fetchSource: SourceFetcher = async (rawUrl) => {
       });
       if (response.status >= 300 && response.status < 400) {
         const location = response.headers.get('location');
-        if (!location) return fail(`Redirect without location (${response.status})`, current.toString());
+        if (!location)
+          return fail(`Redirect without location (${response.status})`, current.toString());
         current = await assertPublicUrl(new URL(location, current).toString());
         continue;
       }
@@ -149,8 +173,14 @@ export const fetchSource: SourceFetcher = async (rawUrl) => {
         chunks.push(value);
       }
       const html = new TextDecoder().decode(Buffer.concat(chunks));
-      const { title, text } = /html/i.test(type) ? htmlToText(html) : { title: '', text: html.slice(0, MAX_TEXT) };
-      if (text.length < 50) return fail('Page had almost no readable text (it may need JavaScript)', current.toString());
+      const { title, text } = /html/i.test(type)
+        ? htmlToText(html)
+        : { title: '', text: html.slice(0, MAX_TEXT) };
+      if (text.length < 50)
+        return fail(
+          'Page had almost no readable text (it may need JavaScript)',
+          current.toString(),
+        );
       return { url: rawUrl, finalUrl: current.toString(), ok: true, title, text, retrievedAt };
     }
     return fail('Too many redirects');

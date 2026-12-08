@@ -18,7 +18,13 @@ const MAX_BODY_BYTES = 256 * 1024;
 
 export function errorResponse(error: AppError) {
   return NextResponse.json(
-    { error: { code: error.code, message: error.message, ...(error.fields ? { fields: error.fields } : {}) } },
+    {
+      error: {
+        code: error.code,
+        message: error.message,
+        ...(error.fields ? { fields: error.fields } : {}),
+      },
+    },
     { status: error.status, headers: { 'cache-control': 'no-store' } },
   );
 }
@@ -32,32 +38,46 @@ export function api<P = Record<string, string>>(handler: Handler<P>): Handler<P>
       if (isAppError(error)) return errorResponse(error);
       if (error instanceof ConfigError) {
         console.error(error.message);
-        return errorResponse(new AppError('not_configured', 'This feature is not configured on the server'));
+        return errorResponse(
+          new AppError('not_configured', 'This feature is not configured on the server'),
+        );
       }
       Sentry.captureException(error);
       console.error(error);
-      return errorResponse(new AppError('internal_error', 'Something went wrong. Please try again.'));
+      return errorResponse(
+        new AppError('internal_error', 'Something went wrong. Please try again.'),
+      );
     }
   };
 }
 
-export function json(data: unknown, init: { status?: number; cache?: 'public' | 'private' | 'none' } = {}) {
+export function json(
+  data: unknown,
+  init: { status?: number; cache?: 'public' | 'private' | 'none' } = {},
+) {
   const cache =
     init.cache === 'public'
       ? 'public, s-maxage=300, stale-while-revalidate=600'
       : init.cache === 'private'
         ? 'private, no-store'
         : 'no-store';
-  return NextResponse.json(data, { status: init.status ?? 200, headers: { 'cache-control': cache } });
+  return NextResponse.json(data, {
+    status: init.status ?? 200,
+    headers: { 'cache-control': cache },
+  });
 }
 
-export async function readJson<S extends z.ZodType>(request: Request, schema: S): Promise<z.output<S>> {
+export async function readJson<S extends z.ZodType>(
+  request: Request,
+  schema: S,
+): Promise<z.output<S>> {
   const length = Number(request.headers.get('content-length') ?? 0);
   if (length > MAX_BODY_BYTES) throw new AppError('bad_request', 'Request body is too large');
   let raw: unknown;
   try {
     const text = await request.text();
-    if (text.length > MAX_BODY_BYTES) throw new AppError('bad_request', 'Request body is too large');
+    if (text.length > MAX_BODY_BYTES)
+      throw new AppError('bad_request', 'Request body is too large');
     raw = text ? JSON.parse(text) : {};
   } catch (error) {
     if (isAppError(error)) throw error;
@@ -106,5 +126,9 @@ export async function rateLimit(
 ) {
   const key = `${bucket}:${options.key ?? clientFingerprint(request)}`;
   const allowed = await rateLimitHit(getDb(), key, options.windowSeconds, options.max);
-  if (!allowed) throw new AppError('rate_limited', 'Too many requests. Please slow down and try again shortly.');
+  if (!allowed)
+    throw new AppError(
+      'rate_limited',
+      'Too many requests. Please slow down and try again shortly.',
+    );
 }

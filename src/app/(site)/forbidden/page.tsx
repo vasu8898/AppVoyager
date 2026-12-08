@@ -15,7 +15,8 @@ export default function ForbiddenPage() {
           </Button>
         }
       >
-        Your account doesn’t have an editorial role. If you should have access, ask a super admin to grant it.
+        Your account doesn’t have an editorial role. If you should have access, ask a super admin to
+        grant it.
       </EmptyState>
     </Container>
   );

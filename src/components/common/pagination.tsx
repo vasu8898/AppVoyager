@@ -12,7 +12,9 @@ export function Pagination({
   hrefFor: (page: number) => string;
 }) {
   if (totalPages <= 1) return null;
-  const pages = new Set([1, totalPages, page - 1, page, page + 1].filter((p) => p >= 1 && p <= totalPages));
+  const pages = new Set(
+    [1, totalPages, page - 1, page, page + 1].filter((p) => p >= 1 && p <= totalPages),
+  );
   const sorted = [...pages].sort((a, b) => a - b);
   const linkClass =
     'grid h-10 min-w-10 place-items-center rounded-[var(--radius-control)] border border-line bg-white px-3 text-sm text-ink hover:border-line-strong';
@@ -30,7 +32,10 @@ export function Pagination({
           <Link
             href={hrefFor(p)}
             aria-current={p === page ? 'page' : undefined}
-            className={cn(linkClass, p === page && 'border-navy bg-navy text-white hover:border-navy')}
+            className={cn(
+              linkClass,
+              p === page && 'border-navy bg-navy text-white hover:border-navy',
+            )}
           >
             <span className="sr-only">Page </span>
             {p}

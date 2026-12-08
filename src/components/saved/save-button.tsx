@@ -47,11 +47,16 @@ export function SaveButton({
       onClick={() => void toggle(appId)}
       disabled={!ready}
       aria-pressed={saved}
-      aria-label={label}
       className={className}
     >
-      <Icon aria-hidden fill={saved ? 'currentColor' : 'none'} className={saved ? 'text-[#a06d00]' : undefined} />
+      <Icon
+        aria-hidden
+        fill={saved ? 'currentColor' : 'none'}
+        className={saved ? 'text-[#a06d00]' : undefined}
+      />
+      {/* Visible words stay at the start of the accessible name (voice control: "click Save app"). */}
       {saved ? 'Saved' : 'Save app'}
+      <span className="sr-only">: {appName}</span>
     </Button>
   );
 }

@@ -29,7 +29,8 @@ export async function createCategory(staff: StaffContext, raw: unknown, db: Db =
   requirePermission(staff, 'category.manage');
   const input = parseOrThrow(categoryInputSchema, raw);
   const id = await tx(db, async (t) => {
-    if (await slugTaken(t, 'categories', input.slug)) throw conflict('Slug already in use', { slug: 'Already in use' });
+    if (await slugTaken(t, 'categories', input.slug))
+      throw conflict('Slug already in use', { slug: 'Already in use' });
     return repo.insertCategory(t, input);
   });
   revalidatePublicCatalog();
@@ -95,7 +96,12 @@ export async function createCollection(staff: StaffContext, raw: unknown, db: Db
   });
 }
 
-export async function updateCollection(staff: StaffContext, id: string, raw: unknown, db: Db = getDb()) {
+export async function updateCollection(
+  staff: StaffContext,
+  id: string,
+  raw: unknown,
+  db: Db = getDb(),
+) {
   requirePermission(staff, 'collection.manage');
   const input = parseOrThrow(collectionInputSchema, raw);
   await tx(db, async (t) => {

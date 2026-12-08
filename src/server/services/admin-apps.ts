@@ -15,7 +15,14 @@ import { getDb, type Db } from '@/server/db/client';
 import type { StaffContext } from '@/server/auth/session';
 import * as repo from '@/server/repositories/admin-apps';
 import * as revisions from '@/server/repositories/revisions';
-import { AppError, conflict, forbidden, mapDbError, notFound, validationFailed } from '@/server/http/errors';
+import {
+  AppError,
+  conflict,
+  forbidden,
+  mapDbError,
+  notFound,
+  validationFailed,
+} from '@/server/http/errors';
 import { parseOrThrow, revalidatePublicCatalog } from './common';
 
 function requirePermission(staff: StaffContext, permission: Permission) {
@@ -61,10 +68,15 @@ export function publishReadiness(app: AppInput): Readiness {
 
   if (!app.howItHelps) warnings.push('"How it makes life easier" is empty.');
   if (app.platforms.length === 0) warnings.push('No supported platforms selected.');
-  if (app.useCases.length === 0) warnings.push('No use cases: problem-based search will rarely find this app.');
+  if (app.useCases.length === 0)
+    warnings.push('No use cases: problem-based search will rarely find this app.');
   if (app.realLifeExamples.length < 3) warnings.push('The PRD asks for 3–5 real-life examples.');
-  if (app.pricingModel === 'unknown') warnings.push('Pricing model is "unknown"; visitors will be told to check the official site.');
-  if (app.pricingModel !== 'unknown' && !app.sources.some((s) => s.verified && s.sourceType === 'pricing_page')) {
+  if (app.pricingModel === 'unknown')
+    warnings.push('Pricing model is "unknown"; visitors will be told to check the official site.');
+  if (
+    app.pricingModel !== 'unknown' &&
+    !app.sources.some((s) => s.verified && s.sourceType === 'pricing_page')
+  ) {
     warnings.push('Pricing is shown but no verified pricing-page source is attached.');
   }
   if (app.features.some((f) => !f.userBenefit)) {
@@ -72,7 +84,8 @@ export function publishReadiness(app: AppInput): Readiness {
   }
   if (app.lastVerifiedAt) {
     const age = (Date.now() - app.lastVerifiedAt.getTime()) / 86_400_000;
-    if (age > VERIFICATION_STALE_DAYS) warnings.push(`Last verification is over ${VERIFICATION_STALE_DAYS} days old.`);
+    if (age > VERIFICATION_STALE_DAYS)
+      warnings.push(`Last verification is over ${VERIFICATION_STALE_DAYS} days old.`);
   }
   return { ready: errors.length === 0, errors, warnings };
 }
@@ -124,7 +137,8 @@ async function assertReferences(tx: Db, input: AppInput, selfId?: string) {
   const relatedIds = input.relations.map((r) => r.relatedAppId);
   const apps = await repo.existingAppIds(tx, relatedIds);
   if (apps.length !== new Set(relatedIds).size) fields.relations = 'Unknown related app';
-  if (selfId && relatedIds.includes(selfId)) fields.relations = 'An app cannot be related to itself';
+  if (selfId && relatedIds.includes(selfId))
+    fields.relations = 'An app cannot be related to itself';
   if (Object.keys(fields).length) throw validationFailed(fields);
 }
 
@@ -236,7 +250,9 @@ export async function updateApp(
 
     const summary =
       (options.changeSummary?.trim() || 'Edited') +
-      (status !== locked.status && status === 'in_review' ? ' (approval reset: back to review)' : '');
+      (status !== locked.status && status === 'in_review'
+        ? ' (approval reset: back to review)'
+        : '');
     const app = await repo.getAppForEdit(tx, id);
     const { sourceMeta, ...rest } = app!;
     const revisionNumber = await revisions.createRevision(
@@ -268,14 +284,18 @@ export async function transitionApp(
     if (!locked) throw notFound('App');
     const from = locked.status;
 
-    if (action === 'unpublish' && from !== 'published') throw conflict('Only published apps can be unpublished');
+    if (action === 'unpublish' && from !== 'published')
+      throw conflict('Only published apps can be unpublished');
     if (action === 'request_changes' && from !== 'in_review' && from !== 'approved') {
       throw conflict('Changes can only be requested on apps in review or approved');
     }
-    if (action === 'restore' && from !== 'archived') throw conflict('Only archived apps can be restored');
+    if (action === 'restore' && from !== 'archived')
+      throw conflict('Only archived apps can be restored');
     if (from === to) throw conflict(`App is already ${to.replace('_', ' ')}`);
     if (!canTransition(from, to)) {
-      throw conflict(`Cannot ${WORKFLOW_ACTIONS[action].label.toLowerCase()} an app that is ${from.replace('_', ' ')}`);
+      throw conflict(
+        `Cannot ${WORKFLOW_ACTIONS[action].label.toLowerCase()} an app that is ${from.replace('_', ' ')}`,
+      );
     }
 
     if (action === 'approve' || action === 'publish') {
@@ -298,7 +318,11 @@ export async function transitionApp(
   return result;
 }
 
-export async function deleteAppPermanently(staff: StaffContext, id: string, options: { db?: Db } = {}) {
+export async function deleteAppPermanently(
+  staff: StaffContext,
+  id: string,
+  options: { db?: Db } = {},
+) {
   requirePermission(staff, 'app.delete');
   const db = options.db ?? getDb();
   const deleted = await runInTransaction(db, (tx) => repo.deleteApp(tx, id));
@@ -329,7 +353,9 @@ export async function restoreRevision(
   const candidate = {
     ...snap,
     categoryIds: cats,
-    primaryCategoryId: cats.includes(snap.primaryCategoryId as string) ? snap.primaryCategoryId : null,
+    primaryCategoryId: cats.includes(snap.primaryCategoryId as string)
+      ? snap.primaryCategoryId
+      : null,
     relations: ((snap.relations as { relatedAppId: string }[] | undefined) ?? []).filter((r) =>
       apps.includes(r.relatedAppId),
     ),

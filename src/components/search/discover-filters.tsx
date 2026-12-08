@@ -21,14 +21,17 @@ export function DiscoverFilters({ categories }: { categories: Pick<Category, 'sl
   const [pending, startTransition] = useTransition();
   const selectedPricing = new Set((params.get('pricing') ?? '').split(',').filter(Boolean));
   const selectedPlatforms = new Set((params.get('platform') ?? '').split(',').filter(Boolean));
-  const activeCount = (params.get('category') ? 1 : 0) + selectedPricing.size + selectedPlatforms.size;
+  const activeCount =
+    (params.get('category') ? 1 : 0) + selectedPricing.size + selectedPlatforms.size;
 
   function update(mutator: (next: URLSearchParams) => void) {
     const next = new URLSearchParams(params.toString());
     mutator(next);
     next.delete('page');
     for (const [key, value] of [...next.entries()]) if (!value) next.delete(key);
-    startTransition(() => router.push(`/discover${next.size ? `?${next}` : ''}`, { scroll: false }));
+    startTransition(() =>
+      router.push(`/discover${next.size ? `?${next}` : ''}`, { scroll: false }),
+    );
   }
 
   function toggleList(key: 'pricing' | 'platform', value: string) {

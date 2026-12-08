@@ -48,7 +48,11 @@ export async function listRevisions(db: Db, appId: string, limit = 50): Promise<
   `;
 }
 
-export async function getRevision(db: Db, appId: string, revisionNumber: number): Promise<Revision | null> {
+export async function getRevision(
+  db: Db,
+  appId: string,
+  revisionNumber: number,
+): Promise<Revision | null> {
   const [row] = await db<Revision[]>`
     select r.id, r.app_id, r.revision_number, r.change_summary, r.editor_id, p.email as editor_email,
       r.created_at, r.content_snapshot

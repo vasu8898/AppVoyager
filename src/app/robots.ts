@@ -6,7 +6,13 @@ export default function robots(): MetadataRoute.Robots {
   const production = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === 'production' : true;
   return {
     rules: production
-      ? [{ userAgent: '*', allow: '/', disallow: ['/admin', '/api/', '/account', '/saved', '/auth/'] }]
+      ? [
+          {
+            userAgent: '*',
+            allow: '/',
+            disallow: ['/admin', '/api/', '/account', '/saved', '/auth/'],
+          },
+        ]
       : [{ userAgent: '*', disallow: '/' }],
     sitemap: absoluteUrl('/sitemap.xml'),
     host: publicEnv.siteUrl,

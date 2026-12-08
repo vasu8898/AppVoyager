@@ -52,7 +52,9 @@ export async function generateAppContent(
   const app = await getAppForEdit(db, appId);
   if (!app) throw notFound('App');
   if (!AI_GENERATABLE_STATUSES.includes(app.status)) {
-    throw conflict('AI drafts can only be generated for draft, AI generated or "needs update" apps.');
+    throw conflict(
+      'AI drafts can only be generated for draft, AI generated or "needs update" apps.',
+    );
   }
   const current: AppInput = app;
   const urls = approvedSourceUrls(current, options.extraUrls ?? []);

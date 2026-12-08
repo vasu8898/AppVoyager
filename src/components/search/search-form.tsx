@@ -58,7 +58,9 @@ export function SearchForm({
       const controller = new AbortController();
       abortRef.current = controller;
       try {
-        const res = await fetch(`/api/v1/search/suggestions?q=${encodeURIComponent(q)}`, { signal: controller.signal });
+        const res = await fetch(`/api/v1/search/suggestions?q=${encodeURIComponent(q)}`, {
+          signal: controller.signal,
+        });
         if (res.ok) {
           const data = (await res.json()) as { suggestions: SearchSuggestion[] };
           setSuggestions(data.suggestions);
@@ -101,20 +103,30 @@ export function SearchForm({
       }}
     >
       {extraParams
-        ? Object.entries(extraParams).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)
+        ? Object.entries(extraParams).map(([k, v]) => (
+            <input key={k} type="hidden" name={k} value={v} />
+          ))
         : null}
-      <label htmlFor={`${id}-input`} className={cn(hero ? 'mb-3 block text-base font-medium text-white/85' : 'sr-only')}>
+      <label
+        htmlFor={`${id}-input`}
+        className={cn(hero ? 'mb-3 block text-base font-medium text-white/85' : 'sr-only')}
+      >
         {label}
       </label>
       <div
         className={cn(
           'flex items-center gap-2 border bg-white transition-shadow focus-within:border-blue',
-          hero && 'flex-wrap rounded-[1.1rem] border-white/0 p-2 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.5)] focus-within:ring-4 focus-within:ring-brass/40 sm:flex-nowrap',
-          variant === 'page' && 'rounded-[var(--radius-surface)] border-line p-1.5 focus-within:ring-4 focus-within:ring-blue/15',
+          hero &&
+            'flex-wrap rounded-[1.1rem] border-white/0 p-2 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.5)] focus-within:ring-4 focus-within:ring-brass/40 sm:flex-nowrap',
+          variant === 'page' &&
+            'rounded-[var(--radius-surface)] border-line p-1.5 focus-within:ring-4 focus-within:ring-blue/15',
           compact && 'rounded-full border-line py-1 pr-1 pl-3',
         )}
       >
-        <Search className={cn('shrink-0 text-slate', hero ? 'ml-3 size-5' : 'ml-1.5 size-4')} aria-hidden />
+        <Search
+          className={cn('shrink-0 text-slate', hero ? 'ml-3 size-5' : 'ml-1.5 size-4')}
+          aria-hidden
+        />
         <input
           id={`${id}-input`}
           name="q"
@@ -157,8 +169,10 @@ export function SearchForm({
           type="submit"
           className={cn(
             'shrink-0 font-medium text-white transition-colors',
-            hero && 'h-12 w-full rounded-[0.8rem] bg-blue px-5 text-base hover:bg-blue-700 sm:w-auto sm:px-7',
-            variant === 'page' && 'h-10 rounded-[var(--radius-control)] bg-blue px-5 text-sm hover:bg-blue-700',
+            hero &&
+              'h-12 w-full rounded-[0.8rem] bg-blue px-5 text-base hover:bg-blue-700 sm:w-auto sm:px-7',
+            variant === 'page' &&
+              'h-10 rounded-[var(--radius-control)] bg-blue px-5 text-sm hover:bg-blue-700',
             compact && 'grid size-8 place-items-center rounded-full bg-navy hover:bg-navy-800',
           )}
         >

@@ -13,7 +13,15 @@ export default async function NewCollectionPage() {
       <CollectionForm
         id={null}
         status={null}
-        initial={{ title: '', slug: '', description: '', coverImage: '', categoryId: '', isFeatured: false, entries: [] }}
+        initial={{
+          title: '',
+          slug: '',
+          description: '',
+          coverImage: '',
+          categoryId: '',
+          isFeatured: false,
+          entries: [],
+        }}
         apps={apps}
         categories={categories.map((c) => ({ id: c.id, name: c.name }))}
       />

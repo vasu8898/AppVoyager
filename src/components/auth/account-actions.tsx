@@ -4,7 +4,13 @@ import { useState } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input, Label } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/sheet';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/sheet';
 import { LOCAL_SAVED_APPS_KEY } from '@/lib/constants';
 
 export function AccountActions({ email }: { email: string }) {
@@ -43,8 +49,13 @@ export function AccountActions({ email }: { email: string }) {
         Sign out
       </Button>
 
-      <section aria-labelledby="danger" className="rounded-[var(--radius-surface)] border border-danger/20 bg-white p-5">
-        <h2 id="danger" className="font-sans text-base font-semibold">Delete account</h2>
+      <section
+        aria-labelledby="danger"
+        className="rounded-[var(--radius-surface)] border border-danger/20 bg-white p-5"
+      >
+        <h2 id="danger" className="font-sans text-base font-semibold">
+          Delete account
+        </h2>
         <p className="mt-1 text-sm text-slate">
           Permanently deletes your account and saved apps. This can’t be undone.
         </p>
@@ -55,17 +66,34 @@ export function AccountActions({ email }: { email: string }) {
             </Button>
           </DialogTrigger>
           <DialogContent>
-            <DialogTitle className="font-display text-xl font-semibold">Delete your account?</DialogTitle>
+            <DialogTitle className="font-display text-xl font-semibold">
+              Delete your account?
+            </DialogTitle>
             <DialogDescription className="mt-2 text-sm text-slate">
-              This permanently removes {email} and all saved apps. Type <strong>DELETE</strong> to confirm.
+              This permanently removes {email} and all saved apps. Type <strong>DELETE</strong> to
+              confirm.
             </DialogDescription>
-            {error ? <Alert tone="danger" className="mt-4">{error}</Alert> : null}
+            {error ? (
+              <Alert tone="danger" className="mt-4">
+                {error}
+              </Alert>
+            ) : null}
             <div className="mt-4">
               <Label htmlFor="confirm-delete">Confirmation</Label>
-              <Input id="confirm-delete" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="mt-1.5" autoComplete="off" />
+              <Input
+                id="confirm-delete"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                className="mt-1.5"
+                autoComplete="off"
+              />
             </div>
             <div className="mt-6 flex justify-end">
-              <Button variant="danger" disabled={confirm !== 'DELETE' || busy} onClick={() => void deleteAccount()}>
+              <Button
+                variant="danger"
+                disabled={confirm !== 'DELETE' || busy}
+                onClick={() => void deleteAccount()}
+              >
                 {busy ? 'Deleting…' : 'Delete account permanently'}
               </Button>
             </div>

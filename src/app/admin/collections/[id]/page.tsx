@@ -10,7 +10,11 @@ export default async function EditCollectionPage({ params }: { params: Promise<{
   const { id } = await params;
   if (!idSchema.safeParse(id).success) notFound();
   const db = getDb();
-  const [collection, apps, categories] = await Promise.all([getAdminCollection(db, id), listAppOptions(db), listAdminCategories(db)]);
+  const [collection, apps, categories] = await Promise.all([
+    getAdminCollection(db, id),
+    listAppOptions(db),
+    listAdminCategories(db),
+  ]);
   if (!collection) notFound();
   return (
     <>
@@ -26,7 +30,10 @@ export default async function EditCollectionPage({ params }: { params: Promise<{
           coverImage: collection.coverImage ?? '',
           categoryId: collection.categoryId ?? '',
           isFeatured: collection.isFeatured,
-          entries: collection.entries.map((e) => ({ appId: e.appId, editorialNote: e.editorialNote })),
+          entries: collection.entries.map((e) => ({
+            appId: e.appId,
+            editorialNote: e.editorialNote,
+          })),
         }}
         apps={apps}
         categories={categories.map((c) => ({ id: c.id, name: c.name }))}

@@ -14,7 +14,10 @@ export default function RootNotFound() {
           </Button>
         }
       >
-        <p>It may have moved, or the app may no longer be listed. Try searching for what you wanted to do:</p>
+        <p>
+          It may have moved, or the app may no longer be listed. Try searching for what you wanted
+          to do:
+        </p>
         <SearchForm className="mx-auto mt-6 max-w-lg text-left" />
       </EmptyState>
     </Container>

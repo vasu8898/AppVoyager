@@ -2,7 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AppWindow, ClipboardCheck, ExternalLink, FolderKanban, LayoutDashboard, LayoutGrid, MessageSquareText } from 'lucide-react';
+import {
+  AppWindow,
+  ClipboardCheck,
+  ExternalLink,
+  FolderKanban,
+  LayoutDashboard,
+  LayoutGrid,
+  MessageSquareText,
+} from 'lucide-react';
 import { LogoMark } from '@/components/brand/logo';
 import { ROLE_LABELS } from '@/lib/constants';
 import type { AdminRole } from '@/lib/domain';
@@ -17,7 +25,15 @@ const NAV = [
   { href: '/admin/feedback', label: 'Feedback', Icon: MessageSquareText },
 ];
 
-export function AdminShell({ email, role, children }: { email: string; role: AdminRole; children: React.ReactNode }) {
+export function AdminShell({
+  email,
+  role,
+  children,
+}: {
+  email: string;
+  role: AdminRole;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   return (
     <div className="min-h-dvh bg-mist lg:grid lg:grid-cols-[15rem_1fr]">
@@ -25,7 +41,9 @@ export function AdminShell({ email, role, children }: { email: string; role: Adm
         <div className="flex items-center gap-2.5 px-5 py-4">
           <LogoMark className="size-7" />
           <span className="font-display font-semibold text-navy">AppVoyager</span>
-          <span className="ml-auto rounded-full bg-navy/[0.06] px-2 py-0.5 text-[11px] font-medium text-navy lg:ml-1">Admin</span>
+          <span className="ml-auto rounded-full bg-navy/[0.06] px-2 py-0.5 text-[11px] font-medium text-navy lg:ml-1">
+            Admin
+          </span>
         </div>
         <nav aria-label="Admin" className="overflow-x-auto px-3 pb-3 lg:pb-0">
           <ul className="flex gap-1 lg:flex-col">
@@ -52,7 +70,10 @@ export function AdminShell({ email, role, children }: { email: string; role: Adm
         <div className="hidden px-5 py-4 text-xs text-slate lg:absolute lg:inset-x-0 lg:bottom-0 lg:block">
           <p className="truncate font-medium text-ink">{email}</p>
           <p>{ROLE_LABELS[role]}</p>
-          <Link href="/" className="mt-3 inline-flex items-center gap-1 text-blue hover:underline underline-offset-4">
+          <Link
+            href="/"
+            className="mt-3 inline-flex items-center gap-1 text-blue underline-offset-4 hover:underline"
+          >
             View site <ExternalLink className="size-3" aria-hidden />
           </Link>
         </div>

@@ -159,7 +159,10 @@ export const appInputSchema = z
     isHiddenGem: z.boolean().default(false),
     lastVerifiedAt: isoDateOrNull,
     categoryIds: z.array(idSchema).max(5).default([]),
-    primaryCategoryId: idSchema.nullable().optional().transform((v) => v ?? null),
+    primaryCategoryId: idSchema
+      .nullable()
+      .optional()
+      .transform((v) => v ?? null),
     platforms: z.array(z.enum(PLATFORMS)).max(PLATFORMS.length).default([]),
     features: z.array(featureInputSchema).max(20).default([]),
     useCases: z.array(useCaseInputSchema).max(20).default([]),
@@ -232,7 +235,10 @@ export const collectionInputSchema = z.object({
   slug: slugSchema,
   description: text(2000).default(''),
   coverImage: optionalHttpUrl,
-  categoryId: idSchema.nullable().optional().transform((v) => v ?? null),
+  categoryId: idSchema
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null),
   isFeatured: z.boolean().default(false),
   entries: z
     .array(collectionEntryInputSchema)
@@ -273,8 +279,19 @@ export const searchParamsSchema = z.object({
     .transform((v) => (v && isValidSlug(v) ? v : null)),
   pricing: csvOrArray<PricingModel>(PRICING_MODELS),
   platform: csvOrArray<Platform>(PLATFORMS),
-  sort: z.enum(SEARCH_SORTS).optional().catch(undefined).transform((v) => v ?? 'relevance'),
-  page: z.coerce.number().int().min(1).max(1000).optional().catch(undefined).transform((v) => v ?? 1),
+  sort: z
+    .enum(SEARCH_SORTS)
+    .optional()
+    .catch(undefined)
+    .transform((v) => v ?? 'relevance'),
+  page: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(1000)
+    .optional()
+    .catch(undefined)
+    .transform((v) => v ?? 1),
   pageSize: z.coerce
     .number()
     .int()
@@ -320,9 +337,13 @@ export const feedbackInputSchema = z.object({
     .max(500)
     .optional()
     .transform((v) => (v ? v : null)),
-  appId: idSchema.optional().nullable().transform((v) => v ?? null),
-  // Honeypot: real users never fill this in.
-  website: z.string().max(0).optional(),
+  appId: idSchema
+    .optional()
+    .nullable()
+    .transform((v) => v ?? null),
+  // Honeypot: real users never fill this in. Accepted here so the route can drop the
+  // submission silently instead of telling bots which field gave them away.
+  website: z.string().max(500).optional(),
 });
 
 export const saveAppInputSchema = z.object({ appId: idSchema });
@@ -351,7 +372,10 @@ export const analyticsEventSchema = z.object({
     .optional()
     .nullable()
     .transform((v) => v ?? null),
-  appId: idSchema.optional().nullable().transform((v) => v ?? null),
+  appId: idSchema
+    .optional()
+    .nullable()
+    .transform((v) => v ?? null),
   properties: z
     .record(z.string().max(40), z.union([z.string().max(300), z.number(), z.boolean(), z.null()]))
     .optional()
@@ -372,8 +396,19 @@ export const adminAppListSchema = z.object({
     .string()
     .optional()
     .transform((v) => (v ?? '').trim().slice(0, 100)),
-  view: z.enum(['all', 'review', 'stale']).optional().catch(undefined).transform((v) => v ?? 'all'),
-  page: z.coerce.number().int().min(1).max(1000).optional().catch(undefined).transform((v) => v ?? 1),
+  view: z
+    .enum(['all', 'review', 'stale'])
+    .optional()
+    .catch(undefined)
+    .transform((v) => v ?? 'all'),
+  page: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(1000)
+    .optional()
+    .catch(undefined)
+    .transform((v) => v ?? 1),
 });
 
 /** Flattens zod issues into { field: message } for forms and API errors. */

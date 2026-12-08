@@ -40,7 +40,10 @@ export async function insertFeedback(db: Db, f: FeedbackInput): Promise<string> 
   return row!.id;
 }
 
-export async function listFeedback(db: Db, options: { status?: FeedbackStatus; limit?: number } = {}) {
+export async function listFeedback(
+  db: Db,
+  options: { status?: FeedbackStatus; limit?: number } = {},
+) {
   return db<FeedbackRow[]>`
     select f.id, f.kind, f.message, f.email, f.page_url, f.app_id, a.name as app_name,
       a.slug as app_slug, f.status, f.created_at
@@ -52,7 +55,12 @@ export async function listFeedback(db: Db, options: { status?: FeedbackStatus; l
   `;
 }
 
-export async function setFeedbackStatus(db: Db, id: string, status: FeedbackStatus): Promise<boolean> {
-  const rows = await db`update public.feedback set status = ${status} where id = ${id} returning id`;
+export async function setFeedbackStatus(
+  db: Db,
+  id: string,
+  status: FeedbackStatus,
+): Promise<boolean> {
+  const rows =
+    await db`update public.feedback set status = ${status} where id = ${id} returning id`;
   return rows.length > 0;
 }

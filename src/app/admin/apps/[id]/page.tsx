@@ -37,13 +37,17 @@ export default async function EditAppPage({
 
   return (
     <>
-      <Link href="/admin/apps" className="inline-flex items-center gap-1 text-sm text-slate hover:text-ink">
+      <Link
+        href="/admin/apps"
+        className="inline-flex items-center gap-1 text-sm text-slate hover:text-ink"
+      >
         <ChevronLeft className="size-4" aria-hidden /> All apps
       </Link>
       <h1 className="mt-3 mb-6 text-2xl font-semibold tracking-[-0.02em]">{app.name}</h1>
       {created ? (
         <Alert tone="success" className="mb-6" title="Draft created">
-          Fill in the profile yourself, or use the AI draft assistant to start from the official website.
+          Fill in the profile yourself, or use the AI draft assistant to start from the official
+          website.
         </Alert>
       ) : null}
       <AppWorkspace

@@ -30,7 +30,10 @@ function SavedLink({ className }: { className?: string }) {
   return (
     <Link
       href="/saved"
-      className={cn('relative inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink/80 hover:bg-ink/5 hover:text-ink', className)}
+      className={cn(
+        'relative inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink/80 hover:bg-ink/5 hover:text-ink',
+        className,
+      )}
     >
       <Bookmark className="size-4" aria-hidden />
       <span>Saved</span>
@@ -144,7 +147,12 @@ export function SiteHeader() {
           </div>
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon-sm" className="rounded-full md:hidden" aria-label="Open menu">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="rounded-full md:hidden"
+                aria-label="Open menu"
+              >
                 <Menu aria-hidden />
               </Button>
             </SheetTrigger>
@@ -172,11 +180,15 @@ export function SiteHeader() {
                   <div className="space-y-1">
                     <p className="truncate px-3 text-slate">{session.email}</p>
                     <SheetClose asChild>
-                      <Link href="/account" className="block rounded-lg px-3 py-2 hover:bg-mist">Account</Link>
+                      <Link href="/account" className="block rounded-lg px-3 py-2 hover:bg-mist">
+                        Account
+                      </Link>
                     </SheetClose>
                     {session.isStaff ? (
                       <SheetClose asChild>
-                        <Link href="/admin" className="block rounded-lg px-3 py-2 hover:bg-mist">Admin</Link>
+                        <Link href="/admin" className="block rounded-lg px-3 py-2 hover:bg-mist">
+                          Admin
+                        </Link>
                       </SheetClose>
                     ) : null}
                     <button
@@ -189,7 +201,10 @@ export function SiteHeader() {
                   </div>
                 ) : session.authEnabled ? (
                   <SheetClose asChild>
-                    <Link href="/login" className="block rounded-lg px-3 py-2 font-medium text-blue hover:bg-mist">
+                    <Link
+                      href="/login"
+                      className="block rounded-lg px-3 py-2 font-medium text-blue hover:bg-mist"
+                    >
                       Sign in to sync saved apps
                     </Link>
                   </SheetClose>

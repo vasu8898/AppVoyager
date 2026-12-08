@@ -11,7 +11,10 @@ export interface SearchResult extends Paginated<AppCard> {
   sort: SearchSort;
 }
 
-export async function searchCatalog(input: SearchParamsInput, db: Db = getDb()): Promise<SearchResult> {
+export async function searchCatalog(
+  input: SearchParamsInput,
+  db: Db = getDb(),
+): Promise<SearchResult> {
   const q: searchRepo.SearchQuery = {
     query: input.q,
     category: input.category,
@@ -22,7 +25,8 @@ export async function searchCatalog(input: SearchParamsInput, db: Db = getDb()):
     offset: (input.page - 1) * input.pageSize,
   };
   const { hits, total: pageTotal } = await searchRepo.searchAppIds(db, q);
-  const total = hits.length === 0 && input.page > 1 ? await searchRepo.countSearchResults(db, q) : pageTotal;
+  const total =
+    hits.length === 0 && input.page > 1 ? await searchRepo.countSearchResults(db, q) : pageTotal;
   const items = await getAppCardsByIds(
     db,
     hits.map((h) => h.appId),

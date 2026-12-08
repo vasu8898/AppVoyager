@@ -18,7 +18,13 @@ export default async function EditCategoryPage({ params }: { params: Promise<{ i
       <CategoryForm
         key={category.slug + category.appIds.length}
         id={category.id}
-        initial={{ name: category.name, slug: category.slug, description: category.description, icon: category.icon ?? '', position: category.position }}
+        initial={{
+          name: category.name,
+          slug: category.slug,
+          description: category.description,
+          icon: category.icon ?? '',
+          position: category.position,
+        }}
         apps={apps}
         assignedAppIds={category.appIds}
       />

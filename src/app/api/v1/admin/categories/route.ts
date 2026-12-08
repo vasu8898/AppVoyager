@@ -5,7 +5,9 @@ import { getDb } from '@/server/db/client';
 import { listAdminCategories } from '@/server/repositories/admin-taxonomy';
 import { createCategory } from '@/server/services/admin-taxonomy';
 
-export const GET = adminRoute(null, async () => json({ items: await listAdminCategories(getDb()) }));
+export const GET = adminRoute(null, async () =>
+  json({ items: await listAdminCategories(getDb()) }),
+);
 
 export const POST = adminRoute('category.manage', async (request, staff) => {
   const body = await readJson(request, z.record(z.string(), z.unknown()));

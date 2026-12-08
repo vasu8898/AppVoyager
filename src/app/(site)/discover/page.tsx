@@ -45,7 +45,11 @@ export default async function DiscoverPage({ searchParams }: Props) {
     return `/discover${next.size ? `?${next}` : ''}`;
   };
 
-  const heading = params.q ? `Apps for “${params.q}”` : categoryName ? `${categoryName} apps` : 'Discover apps';
+  const heading = params.q
+    ? `Apps for “${params.q}”`
+    : categoryName
+      ? `${categoryName} apps`
+      : 'Discover apps';
   const filtersActive = params.pricing.length > 0 || params.platform.length > 0 || params.category;
 
   return (
@@ -65,7 +69,8 @@ export default async function DiscoverPage({ searchParams }: Props) {
         <Container className="py-8 sm:py-10">
           <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">{heading}</h1>
           <p className="mt-2 text-slate">
-            Describe what you want to do in your own words. We match it against what each app actually helps with.
+            Describe what you want to do in your own words. We match it against what each app
+            actually helps with.
           </p>
           <SearchForm key={params.q} defaultValue={params.q} className="mt-6 max-w-3xl" />
         </Container>
@@ -80,7 +85,9 @@ export default async function DiscoverPage({ searchParams }: Props) {
           <div>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-slate" aria-live="polite">
-                {result.total === 0 ? 'No matching apps' : `${pluralize(result.total, 'app')} found`}
+                {result.total === 0
+                  ? 'No matching apps'
+                  : `${pluralize(result.total, 'app')} found`}
                 {result.totalPages > 1 ? `, page ${result.page} of ${result.totalPages}` : ''}
               </p>
               <SortSelect value={params.sort} />
@@ -102,7 +109,11 @@ export default async function DiscoverPage({ searchParams }: Props) {
                 action={
                   filtersActive ? (
                     <Button asChild variant="secondary">
-                      <Link href={params.q ? `/discover?q=${encodeURIComponent(params.q)}` : '/discover'}>
+                      <Link
+                        href={
+                          params.q ? `/discover?q=${encodeURIComponent(params.q)}` : '/discover'
+                        }
+                      >
                         Remove filters
                       </Link>
                     </Button>

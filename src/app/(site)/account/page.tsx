@@ -26,14 +26,18 @@ export default async function AccountPage() {
               <dt className="text-slate">Editorial role</dt>
               <dd>
                 {ROLE_LABELS[staff.role]}{' '}
-                <Link href="/admin" className="ml-2 text-blue hover:underline underline-offset-4">Open admin</Link>
+                <Link href="/admin" className="ml-2 text-blue underline-offset-4 hover:underline">
+                  Open admin
+                </Link>
               </dd>
             </div>
           ) : null}
           <div className="flex justify-between gap-4 p-4">
             <dt className="text-slate">Saved apps</dt>
             <dd>
-              <Link href="/saved" className="text-blue hover:underline underline-offset-4">View saved apps</Link>
+              <Link href="/saved" className="text-blue underline-offset-4 hover:underline">
+                View saved apps
+              </Link>
             </dd>
           </div>
         </dl>

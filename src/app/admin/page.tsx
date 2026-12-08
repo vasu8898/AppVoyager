@@ -8,7 +8,17 @@ import { topSearches, topViewedApps } from '@/server/repositories/analytics';
 import { AdminPageHeader } from '@/components/admin/admin-shell';
 import { Button } from '@/components/ui/button';
 
-function Stat({ label, value, href, hint }: { label: string; value: number; href?: string; hint?: string }) {
+function Stat({
+  label,
+  value,
+  href,
+  hint,
+}: {
+  label: string;
+  value: number;
+  href?: string;
+  hint?: string;
+}) {
   const body = (
     <>
       <p className="text-sm text-slate">{label}</p>
@@ -17,7 +27,10 @@ function Stat({ label, value, href, hint }: { label: string; value: number; href
     </>
   );
   return href ? (
-    <Link href={href} className="block rounded-[var(--radius-surface)] border border-line bg-white p-4 hover:border-line-strong">
+    <Link
+      href={href}
+      className="block rounded-[var(--radius-surface)] border border-line bg-white p-4 hover:border-line-strong"
+    >
       {body}
     </Link>
   ) : (
@@ -25,7 +38,15 @@ function Stat({ label, value, href, hint }: { label: string; value: number; href
   );
 }
 
-function Panel({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
+function Panel({
+  title,
+  children,
+  action,
+}: {
+  title: string;
+  children: React.ReactNode;
+  action?: React.ReactNode;
+}) {
   return (
     <section className="rounded-[var(--radius-surface)] border border-line bg-white">
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
@@ -46,7 +67,8 @@ export default async function AdminDashboard() {
     topSearches(db, { days: 30, limit: 8, zeroResultsOnly: true }),
     topViewedApps(db, { days: 30, limit: 8 }),
   ]);
-  const needsVerification = counts.aiGenerated + counts.inReview + counts.needsUpdate + counts.stale;
+  const needsVerification =
+    counts.aiGenerated + counts.inReview + counts.needsUpdate + counts.stale;
 
   return (
     <>
@@ -60,7 +82,12 @@ export default async function AdminDashboard() {
         }
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Total apps" value={counts.totalApps} href="/admin/apps" hint={`${counts.archived} archived`} />
+        <Stat
+          label="Total apps"
+          value={counts.totalApps}
+          href="/admin/apps"
+          hint={`${counts.archived} archived`}
+        />
         <Stat label="Published" value={counts.published} href="/admin/apps?status=published" />
         <Stat label="Drafts" value={counts.drafts} href="/admin/apps?status=draft" />
         <Stat
@@ -69,9 +96,18 @@ export default async function AdminDashboard() {
           href="/admin/review-queue"
           hint={`${counts.aiGenerated} AI drafts, ${counts.inReview} in review, ${counts.needsUpdate + counts.stale} stale`}
         />
-        <Stat label="Approved, not live" value={counts.approved} href="/admin/apps?status=approved" />
+        <Stat
+          label="Approved, not live"
+          value={counts.approved}
+          href="/admin/apps?status=approved"
+        />
         <Stat label="Categories" value={counts.categories} href="/admin/categories" />
-        <Stat label="Collections" value={counts.collections} href="/admin/collections" hint={`${counts.publishedCollections} published`} />
+        <Stat
+          label="Collections"
+          value={counts.collections}
+          href="/admin/collections"
+          hint={`${counts.publishedCollections} published`}
+        />
         <Stat label="New feedback" value={counts.newFeedback} href="/admin/feedback" />
       </div>
 
@@ -84,7 +120,10 @@ export default async function AdminDashboard() {
               {revisions.map((r) => (
                 <li key={r.id} className="flex items-start justify-between gap-3 py-2">
                   <span className="min-w-0">
-                    <Link href={`/admin/apps/${r.appId}`} className="font-medium text-blue hover:underline underline-offset-4">
+                    <Link
+                      href={`/admin/apps/${r.appId}`}
+                      className="font-medium text-blue underline-offset-4 hover:underline"
+                    >
                       {r.appName}
                     </Link>
                     <span className="block truncate text-slate">{r.changeSummary}</span>
@@ -115,7 +154,12 @@ export default async function AdminDashboard() {
                 {viewed.map((v) => (
                   <tr key={v.appId}>
                     <td className="py-1.5">
-                      <Link href={`/admin/apps/${v.appId}`} className="hover:underline underline-offset-4">{v.name}</Link>
+                      <Link
+                        href={`/admin/apps/${v.appId}`}
+                        className="underline-offset-4 hover:underline"
+                      >
+                        {v.name}
+                      </Link>
                     </td>
                     <td className="py-1.5 text-right tabular-nums">{v.views}</td>
                     <td className="py-1.5 text-right tabular-nums">{v.officialClicks}</td>
@@ -133,8 +177,15 @@ export default async function AdminDashboard() {
             <ul className="space-y-1.5 text-sm">
               {searches.map((s) => (
                 <li key={s.query} className="flex justify-between gap-3">
-                  <Link href={`/discover?q=${encodeURIComponent(s.query)}`} className="truncate hover:underline underline-offset-4">{s.query}</Link>
-                  <span className="shrink-0 text-slate tabular-nums">{s.searches}×, {s.avgResults} results</span>
+                  <Link
+                    href={`/discover?q=${encodeURIComponent(s.query)}`}
+                    className="truncate underline-offset-4 hover:underline"
+                  >
+                    {s.query}
+                  </Link>
+                  <span className="shrink-0 text-slate tabular-nums">
+                    {s.searches}×, {s.avgResults} results
+                  </span>
                 </li>
               ))}
             </ul>
@@ -146,7 +197,10 @@ export default async function AdminDashboard() {
             <p className="text-sm text-slate">Every recent search found something.</p>
           ) : (
             <>
-              <p className="mb-3 text-xs text-slate">Problems people have that the catalogue doesn’t cover yet: good candidates for new profiles or use cases.</p>
+              <p className="mb-3 text-xs text-slate">
+                Problems people have that the catalogue doesn’t cover yet: good candidates for new
+                profiles or use cases.
+              </p>
               <ul className="space-y-1.5 text-sm">
                 {zeroResults.map((s) => (
                   <li key={s.query} className="flex justify-between gap-3">

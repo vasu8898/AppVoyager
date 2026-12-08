@@ -3,7 +3,13 @@
 import { useId, useState } from 'react';
 import { Flag, Lightbulb, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/sheet';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/sheet';
 import { FieldError, Input, Label, Textarea } from '@/components/ui/input';
 import { Alert } from '@/components/ui/alert';
 import { getAnonymousId, track } from '@/lib/analytics-client';
@@ -11,10 +17,14 @@ import { cn } from '@/lib/utils';
 
 type Kind = 'incorrect_info' | 'suggest_app' | 'general';
 
-const COPY: Record<Kind, { title: string; description: string; placeholder: string; Icon: typeof Flag }> = {
+const COPY: Record<
+  Kind,
+  { title: string; description: string; placeholder: string; Icon: typeof Flag }
+> = {
   incorrect_info: {
     title: 'Report incorrect information',
-    description: 'Tell us what is wrong or out of date. Our editors check every report against official sources.',
+    description:
+      'Tell us what is wrong or out of date. Our editors check every report against official sources.',
     placeholder: 'e.g. The free plan no longer includes offline access.',
     Icon: Flag,
   },
@@ -68,8 +78,14 @@ export function FeedbackDialog({
         }),
       });
       if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { error?: { message?: string; fields?: Record<string, string> } } | null;
-        setErrors(body?.error?.fields ?? { _form: body?.error?.message ?? 'Could not send your message. Try again.' });
+        const body = (await res.json().catch(() => null)) as {
+          error?: { message?: string; fields?: Record<string, string> };
+        } | null;
+        setErrors(
+          body?.error?.fields ?? {
+            _form: body?.error?.message ?? 'Could not send your message. Try again.',
+          },
+        );
         setState('idle');
         return;
       }
@@ -94,7 +110,10 @@ export function FeedbackDialog({
     >
       <DialogTrigger asChild>
         {tone === 'link' ? (
-          <button type="button" className="inline-flex items-center gap-1.5 text-sm text-slate hover:text-ink hover:underline underline-offset-4">
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 text-sm text-slate underline-offset-4 hover:text-ink hover:underline"
+          >
             <copy.Icon className="size-3.5" aria-hidden />
             {triggerLabel}
           </button>
@@ -102,7 +121,10 @@ export function FeedbackDialog({
           <Button
             variant={tone === 'inverted' ? 'secondary' : 'secondary'}
             size="sm"
-            className={cn(tone === 'inverted' && 'border-white/20 bg-white/10 text-white hover:bg-white/15 hover:border-white/30')}
+            className={cn(
+              tone === 'inverted' &&
+                'border-white/20 bg-white/10 text-white hover:border-white/30 hover:bg-white/15',
+            )}
           >
             <copy.Icon aria-hidden />
             {triggerLabel}
@@ -111,7 +133,9 @@ export function FeedbackDialog({
       </DialogTrigger>
       <DialogContent>
         <DialogTitle className="pr-8 font-display text-xl font-semibold">{copy.title}</DialogTitle>
-        <DialogDescription className="mt-1 text-sm text-slate">{copy.description}</DialogDescription>
+        <DialogDescription className="mt-1 text-sm text-slate">
+          {copy.description}
+        </DialogDescription>
         {state === 'sent' ? (
           <div className="mt-6 space-y-4">
             <Alert tone="success" title="Thanks, we got it.">

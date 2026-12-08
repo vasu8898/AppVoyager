@@ -5,7 +5,10 @@ export default function NewCategoryPage() {
   return (
     <>
       <AdminPageHeader title="New category" />
-      <CategoryForm id={null} initial={{ name: '', slug: '', description: '', icon: '', position: 100 }} />
+      <CategoryForm
+        id={null}
+        initial={{ name: '', slug: '', description: '', icon: '', position: 100 }}
+      />
     </>
   );
 }

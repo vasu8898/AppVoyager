@@ -20,7 +20,8 @@ export const metadata = pageMetadata({
 });
 
 export default async function HomePage() {
-  const { categories, trending, featured, hiddenGems, recent, collections } = await getHomepageData();
+  const { categories, trending, featured, hiddenGems, recent, collections } =
+    await getHomepageData();
   const featuredIds = new Set(featured.map((a) => a.id));
   const trendingOnly = trending.filter((a) => !featuredIds.has(a.id)).slice(0, 6);
 
@@ -42,7 +43,10 @@ export default async function HomePage() {
       />
 
       {/* 1. Hero search */}
-      <section className="topo-pattern relative overflow-hidden bg-navy text-white" aria-labelledby="hero-title">
+      <section
+        className="topo-pattern relative overflow-hidden bg-navy text-white"
+        aria-labelledby="hero-title"
+      >
         <Container className="pt-16 pb-14 sm:pt-24 sm:pb-20">
           <h1
             id="hero-title"
@@ -51,7 +55,8 @@ export default async function HomePage() {
             Find the right apps for everything you want to do.
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/75">
-            Discover useful apps, understand what they do, and find digital tools that make everyday life easier.
+            Discover useful apps, understand what they do, and find digital tools that make everyday
+            life easier.
           </p>
           <SearchForm variant="hero" className="mt-10 max-w-3xl" />
 
@@ -93,7 +98,10 @@ export default async function HomePage() {
 
         {/* 4. Trending */}
         {trendingOnly.length > 0 ? (
-          <Section title="Trending this week" description="The profiles people are reading most right now.">
+          <Section
+            title="Trending this week"
+            description="The profiles people are reading most right now."
+          >
             <AppGrid apps={trendingOnly} />
           </Section>
         ) : null}
@@ -112,16 +120,24 @@ export default async function HomePage() {
 
         {/* 6. Hidden gems */}
         {hiddenGems.length > 0 ? (
-          <section aria-labelledby="hidden-gems" className="my-6 rounded-[var(--radius-panel)] bg-brass-50 p-6 sm:p-10">
+          <section
+            aria-labelledby="hidden-gems"
+            className="my-6 rounded-[var(--radius-panel)] bg-brass-50 p-6 sm:p-10"
+          >
             <div className="mb-6 flex items-start gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brass text-navy">
                 <Gem className="size-5" aria-hidden />
               </span>
               <div>
-                <h2 id="hidden-gems" className="text-2xl font-semibold tracking-[-0.02em] sm:text-[1.75rem]">
+                <h2
+                  id="hidden-gems"
+                  className="text-2xl font-semibold tracking-[-0.02em] sm:text-[1.75rem]"
+                >
                   Hidden gems
                 </h2>
-                <p className="mt-1 text-ink/70">Lesser-known apps that solve a real problem well.</p>
+                <p className="mt-1 text-ink/70">
+                  Lesser-known apps that solve a real problem well.
+                </p>
               </div>
             </div>
             <AppGrid apps={hiddenGems} className="lg:grid-cols-2" />
@@ -148,14 +164,23 @@ export default async function HomePage() {
 
         {/* 8. Recently added */}
         {recent.length > 0 ? (
-          <Section title="Recently added" description="The newest profiles in the catalogue." href="/discover?sort=recent" hrefLabel="See newest">
+          <Section
+            title="Recently added"
+            description="The newest profiles in the catalogue."
+            href="/discover?sort=recent"
+            hrefLabel="See newest"
+          >
             <AppGrid apps={recent.slice(0, 6)} />
           </Section>
         ) : (
-          <Section title="The catalogue is being written" description="Our editors are checking the first app profiles against official sources.">
+          <Section
+            title="The catalogue is being written"
+            description="Our editors are checking the first app profiles against official sources."
+          >
             <p className="max-w-2xl text-slate">
-              Every profile is reviewed by a person before it appears here. In the meantime, try a search or{' '}
-              <Link className="text-blue underline-offset-4 hover:underline" href="/about">
+              Every profile is reviewed by a person before it appears here. In the meantime, try a
+              search or{' '}
+              <Link className="text-blue underline underline-offset-4" href="/about">
                 read how we choose and verify apps
               </Link>
               .

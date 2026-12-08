@@ -4,7 +4,13 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Select } from '@/components/ui/input';
 
-export function FeedbackStatus({ id, status }: { id: string; status: 'new' | 'reviewed' | 'resolved' }) {
+export function FeedbackStatus({
+  id,
+  status,
+}: {
+  id: string;
+  status: 'new' | 'reviewed' | 'resolved';
+}) {
   const router = useRouter();
   const [value, setValue] = useState(status);
   return (

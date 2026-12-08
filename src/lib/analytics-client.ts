@@ -8,8 +8,11 @@ type Props = Record<string, string | number | boolean | null>;
 
 function trackingAllowed(): boolean {
   if (typeof window === 'undefined') return false;
-  const dnt = navigator.doNotTrack === '1' || (window as unknown as { doNotTrack?: string }).doNotTrack === '1';
-  const gpc = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+  const dnt =
+    navigator.doNotTrack === '1' ||
+    (window as unknown as { doNotTrack?: string }).doNotTrack === '1';
+  const gpc =
+    (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
   return !dnt && !gpc;
 }
 
@@ -50,7 +53,10 @@ export function initPosthog() {
     .catch(() => null);
 }
 
-export function track(event: AnalyticsEventName, options: { appId?: string | null; properties?: Props } = {}) {
+export function track(
+  event: AnalyticsEventName,
+  options: { appId?: string | null; properties?: Props } = {},
+) {
   if (!trackingAllowed()) return;
   const body = JSON.stringify({
     event,
@@ -59,12 +65,22 @@ export function track(event: AnalyticsEventName, options: { appId?: string | nul
     properties: options.properties ?? {},
   });
   try {
-    const sent = navigator.sendBeacon?.('/api/v1/events', new Blob([body], { type: 'application/json' }));
+    const sent = navigator.sendBeacon?.(
+      '/api/v1/events',
+      new Blob([body], { type: 'application/json' }),
+    );
     if (!sent) {
-      void fetch('/api/v1/events', { method: 'POST', body, keepalive: true, headers: { 'content-type': 'application/json' } }).catch(() => {});
+      void fetch('/api/v1/events', {
+        method: 'POST',
+        body,
+        keepalive: true,
+        headers: { 'content-type': 'application/json' },
+      }).catch(() => {});
     }
   } catch {
     // Analytics must never break the page.
   }
-  void posthogPromise?.then((ph) => ph?.capture(event, { ...options.properties, appId: options.appId ?? undefined }));
+  void posthogPromise?.then((ph) =>
+    ph?.capture(event, { ...options.properties, appId: options.appId ?? undefined }),
+  );
 }

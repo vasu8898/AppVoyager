@@ -36,7 +36,10 @@ export function formatDate(value: Date | string | null | undefined): string {
   return dateFormatter.format(date);
 }
 
-export function daysSince(value: Date | string | null | undefined, now = new Date()): number | null {
+export function daysSince(
+  value: Date | string | null | undefined,
+  now = new Date(),
+): number | null {
   if (!value) return null;
   const date = typeof value === 'string' ? new Date(value) : value;
   return Math.floor((now.getTime() - date.getTime()) / 86_400_000);

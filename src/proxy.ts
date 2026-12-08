@@ -20,7 +20,8 @@ export async function proxy(request: NextRequest) {
       setAll(cookiesToSet, headers) {
         for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
         response = NextResponse.next({ request });
-        for (const { name, value, options } of cookiesToSet) response.cookies.set(name, value, options);
+        for (const { name, value, options } of cookiesToSet)
+          response.cookies.set(name, value, options);
         for (const [h, v] of Object.entries(headers ?? {})) response.headers.set(h, v);
       },
     },
@@ -40,5 +41,11 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/account', '/api/v1/me', '/api/v1/saved-apps/:path*', '/api/v1/admin/:path*'],
+  matcher: [
+    '/admin/:path*',
+    '/account',
+    '/api/v1/me',
+    '/api/v1/saved-apps/:path*',
+    '/api/v1/admin/:path*',
+  ],
 };

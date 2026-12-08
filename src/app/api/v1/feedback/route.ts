@@ -7,7 +7,11 @@ import { getDb } from '@/server/db/client';
 import { insertFeedback } from '@/server/repositories/feedback';
 
 const schema = feedbackInputSchema.extend({
-  anonymousId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/).nullable().optional(),
+  anonymousId: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{8,64}$/)
+    .nullable()
+    .optional(),
 });
 
 /** POST /api/v1/feedback — report incorrect info, suggest an app, or general feedback. */

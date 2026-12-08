@@ -38,7 +38,9 @@ export function AppCard({
             <TrackedLink
               href={`/apps/${app.slug}`}
               event={source ? 'search_result_clicked' : undefined}
-              properties={source ? { appSlug: app.slug, position: position ?? null, source } : undefined}
+              properties={
+                source ? { appSlug: app.slug, position: position ?? null, source } : undefined
+              }
               appId={app.id}
               className="outline-none after:absolute after:inset-0 after:rounded-[var(--radius-surface)] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-blue"
             >
