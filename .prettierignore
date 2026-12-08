@@ -1,0 +1,6 @@
+.next
+node_modules
+coverage
+next-env.d.ts
+supabase/.temp
+package-lock.json
