@@ -14,9 +14,17 @@ async function seed() {
   const travel = await categoryId('travel');
   const productivity = await categoryId('productivity');
 
+  // Neutral defaults so only the fields under test carry meaning.
+  const neutral = {
+    realLifeExamples: ['An everyday example scenario.'],
+    advantages: ['Simple to start'],
+    limitations: ['Needs an account'],
+    targetAudience: ['Everyday users'],
+  };
   const apps: AppInputRaw[] = [
     fixtureApp({ name: 'Fixture Splitter', categoryIds: [finance] }),
     fixtureApp({
+      ...neutral,
       name: 'Fixture Ledger',
       tagline: 'See where your money goes every month',
       shortDescription: 'A personal budget and spending tracker.',
@@ -31,11 +39,12 @@ async function seed() {
       categoryIds: [finance],
     }),
     fixtureApp({
+      ...neutral,
       name: 'Fixture Scanner',
       tagline: 'Turn paper into PDFs with your phone camera',
       shortDescription: 'Scans receipts, notes and documents.',
       problemSolved: 'You need a digital copy of a paper document and have no scanner.',
-      whatItDoes: 'Uses the camera to capture and clean up pages.',
+      whatItDoes: 'Uses the camera to capture and clean up pages you can share.',
       useCases: [{ title: 'Scan documents using my phone', description: '', keywords: ['pdf', 'receipts'] }],
       features: [{ name: 'Edge detection', description: 'Crops pages automatically', userBenefit: 'Clean scans', example: '' }],
       websiteUrl: 'https://scanner.example.test',
@@ -45,6 +54,7 @@ async function seed() {
       categoryIds: [utilities],
     }),
     fixtureApp({
+      ...neutral,
       name: 'Fixture Fares',
       tagline: 'Compare airfares across airlines',
       shortDescription: 'Finds affordable flights for your dates.',
@@ -58,6 +68,7 @@ async function seed() {
       categoryIds: [travel],
     }),
     fixtureApp({
+      ...neutral,
       name: 'Fixture Planner',
       tagline: 'Organize your day with simple to-do lists',
       shortDescription: 'Tasks, reminders and projects in one place.',
@@ -100,6 +111,12 @@ describeDb('problem-based search', () => {
   ])('"%s" ranks %s first', async (q, expected) => {
     const result = await search({ q });
     expect(result.items[0]?.slug).toBe(expected);
+  });
+
+  it('drops apps that share only one incidental word with a multi-word query', async () => {
+    // Fixture Scanner mentions "share" (a synonym of "split") but nothing about expenses or friends.
+    const result = await search({ q: 'I want to split expenses with my friends' });
+    expect(result.items.map((a) => a.slug)).not.toContain('fixture-scanner');
   });
 
   it('never returns unpublished apps', async () => {

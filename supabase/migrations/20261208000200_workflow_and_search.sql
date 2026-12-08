@@ -371,7 +371,9 @@ begin
     where v_query = '' or s.matched > 0 or s.name_sim >= 0.5
   ),
   cut as (
-    select m.*, max(m.total_score) over () as best
+    select m.*,
+      max(m.total_score) over () as best,
+      max(m.matched) over () as best_matched
     from matched m
   )
   select
@@ -381,8 +383,11 @@ begin
     v_total as total_terms,
     count(*) over () as total_count
   from cut c
-  -- Drop weak tail matches when a query has clearly better answers.
-  where v_query = '' or c.total_score >= c.best * 0.3
+  -- Drop weak tail matches when a query has clearly better answers: a result must cover
+  -- most of what the best result covers (e.g. 2 of 3 words) unless its name matched.
+  where v_query = ''
+    or c.name_sim >= 0.5
+    or (c.total_score >= c.best * 0.3 and c.matched >= greatest(1, ceil(c.best_matched * 0.6)))
   order by
     case when p_sort = 'name' then lower(c.name) end asc,
     case when p_sort = 'recent' then c.published_at end desc nulls last,

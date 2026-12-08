@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Brand tokens (PRD §13.2), extended with one brass accent for "found" moments. */
+  --color-ink: #0f172a;
+  --color-navy: #14213d;
+  --color-navy-800: #1b2b4d;
+  --color-navy-700: #24375f;
+  --color-blue: #2563eb;
+  --color-blue-700: #1d4ed8;
+  --color-blue-50: #eff4ff;
+  --color-slate: #64748b;
+  --color-mist: #f8fafc;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+  --color-brass: #f2b134;
+  --color-brass-50: #fdf4e1;
+  --color-success: #15803d;
+  --color-success-50: #ecfdf3;
+  --color-danger: #b91c1c;
+  --color-danger-50: #fef2f2;
+  --color-warning: #a16207;
+  --color-warning-50: #fefce8;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+
+  /* Radius hierarchy: controls < surfaces < feature panels. */
+  --radius-control: 0.625rem;
+  --radius-surface: 0.875rem;
+  --radius-panel: 1.5rem;
+
+  --shadow-lift: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(20 33 61 / 0.18);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-mist text-ink font-sans antialiased;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+    font-optical-sizing: auto;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-blue;
+  }
+  ::selection {
+    @apply bg-brass/40;
+  }
+}
+
+@layer components {
+  /* Long-form editorial text on profiles and the about page. */
+  .prose-av {
+    @apply max-w-[68ch] text-[1.0625rem] leading-[1.7] text-ink/90;
+  }
+  .prose-av p + p {
+    @apply mt-4;
+  }
+}
+
+/* Faint topographic contours used in the hero band: "voyager" made literal, kept quiet. */
+.topo-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='560' viewBox='0 0 560 560' fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.2'%3E%3Cpath d='M-20 120c80-40 140 30 220 0s120-90 200-60 120 70 180 40'/%3E%3Cpath d='M-20 160c90-40 150 40 230 8s130-90 210-58 110 72 160 46'/%3E%3Cpath d='M-20 205c100-36 150 48 238 14s136-86 214-56 96 70 148 50'/%3E%3Cpath d='M-20 250c104-30 156 56 246 22s140-80 216-52 88 66 138 50'/%3E%3Cpath d='M-20 300c110-26 160 60 252 28s146-74 220-46 80 60 128 48'/%3E%3Cpath d='M-20 352c116-20 166 62 258 32s150-66 224-40 72 56 118 46'/%3E%3Cpath d='M-20 404c120-14 172 64 264 36s154-58 228-34 64 50 108 44'/%3E%3Cpath d='M-20 456c124-8 178 64 270 40s158-50 232-28 56 44 98 40'/%3E%3Cpath d='M-20 508c128-2 184 62 276 42s162-42 236-22 48 38 88 36'/%3E%3Cellipse cx='420' cy='96' rx='46' ry='22'/%3E%3Cellipse cx='420' cy='96' rx='22' ry='9'/%3E%3C/svg%3E");
+  background-size: 560px 560px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
