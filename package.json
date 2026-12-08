@@ -22,7 +22,8 @@
     "db:migrate": "node scripts/migrate.mjs",
     "check": "npm run lint && npm run typecheck && npm run test",
     "admin:grant": "node scripts/grant-admin.mjs",
-    "db:seed:dev": "node scripts/seed-dev.mjs"
+    "db:seed:dev": "node scripts/seed-dev.mjs",
+    "test:e2e": "node tests/e2e/smoke.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.4",
